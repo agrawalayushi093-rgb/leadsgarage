@@ -56,56 +56,58 @@ export default function WebDevelopment() {
   };
 
   useEffect(() => {
-    const section = strengthsSection.current;
-    if (!section || !window.IntersectionObserver || !section.animate) return;
+    const strengthsRoot = strengthsSection.current;
+    const capabilitiesRoot = capabilitiesSection.current;
+    if (!strengthsRoot || !capabilitiesRoot || !window.IntersectionObserver || !Element.prototype.animate) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const animations = new Set();
-    const play = (element, frames, options) => {
-      const animation = element.animate(frames, options);
-      animations.add(animation);
-      animation.onfinish = () => animations.delete(animation);
+    const elements = [...strengthsRoot.querySelectorAll('[data-strength-reveal]'), ...capabilitiesRoot.querySelectorAll('[data-capability-heading],[data-capability-card]')];
+    const revealed = new Set();
+    const animations = new Map();
+    const cancel = element => {
+      animations.get(element)?.forEach(animation => animation.cancel());
+      animations.delete(element);
     };
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(({ target, isIntersecting }) => {
-        if (!isIntersecting || motion.matches) return;
-        observer.unobserve(target);
-        play(target, [{ opacity: 0, transform: 'translate3d(0,24px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' });
-        const image = target.querySelector('img');
-        if (image) play(image, [{ transform: 'translate3d(10px,0,0) scale(.97)' }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 750, easing: 'cubic-bezier(.22,1,.36,1)' });
+    const reveal = element => {
+      cancel(element);
+      const animation = element.animate([
+        {opacity:0, translate:'0 28px'},
+        {opacity:1, translate:'0 0'},
+      ], {duration:700, easing:'cubic-bezier(.22,1,.36,1)'});
+      const group = [animation];
+      const image = element.matches('[data-strength-reveal]') ? element.querySelector('img') : null;
+      if (image) group.push(image.animate([
+        {translate:'12px 0', scale:'.98'},
+        {translate:'0 0', scale:'1'},
+      ], {duration:850, easing:'cubic-bezier(.22,1,.36,1)'}));
+      animations.set(element, group);
+      Promise.all(group.map(item => item.finished.catch(() => {}))).then(() => {
+        if (animations.get(element) === group) animations.delete(element);
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
-    if (!motion.matches) section.querySelectorAll('[data-strength-reveal]').forEach(element => observer.observe(element));
-    const stopMotion = () => {
-      if (!motion.matches) return;
-      observer.disconnect();
-      animations.forEach(animation => animation.cancel());
-      animations.clear();
     };
-    motion.addEventListener('change', stopMotion);
-    return () => {
-      observer.disconnect();
-      animations.forEach(animation => animation.cancel());
-      motion.removeEventListener('change', stopMotion);
-    };
-  }, []);
-  useEffect(() => {
-    const section = capabilitiesSection.current;
-    if (!section || !window.IntersectionObserver) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const cards = section.querySelectorAll('[data-capability-card]');
-    if (motion.matches) {
-      cards.forEach(card => { card.dataset.capabilityVisible = 'true'; });
-      return;
-    }
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.dataset.capabilityVisible = 'true';
-        observer.unobserve(entry.target);
+        if (!entry.isIntersecting) {
+          revealed.delete(entry.target);
+          cancel(entry.target);
+        } else if (entry.intersectionRatio >= .12 && !revealed.has(entry.target) && !motion.matches) {
+          revealed.add(entry.target);
+          reveal(entry.target);
+        }
       });
-    }, { threshold: 0.16 });
-    cards.forEach(card => observer.observe(card));
-    return () => observer.disconnect();
+    }, {threshold:[0,.12], rootMargin:'0px 0px -32px 0px'});
+    const configure = () => {
+      observer.disconnect();
+      animations.forEach(group => group.forEach(animation => animation.cancel()));
+      animations.clear(); revealed.clear();
+      if (!motion.matches) elements.forEach(element => observer.observe(element));
+    };
+    configure();
+    motion.addEventListener('change', configure);
+    return () => {
+      observer.disconnect();
+      animations.forEach(group => group.forEach(animation => animation.cancel()));
+      motion.removeEventListener('change', configure);
+    };
   }, []);
   useEffect(() => {
     const previous = document.title;
@@ -164,7 +166,7 @@ export default function WebDevelopment() {
         </section>
 
         <section ref={capabilitiesSection} data-native-scroll tabIndex={0} className={styles.capabilities} aria-labelledby="capabilities-title">
-          <div className={styles.capabilityHeading}><h2 id="capabilities-title">What We <br />Can Develop</h2><p>Flexible solutions tailored to<br />your goals and KPIs.</p></div>
+          <div className={styles.capabilityHeading} data-capability-heading><h2 id="capabilities-title">What We <br />Can Develop</h2><p>Flexible solutions tailored to<br />your goals and KPIs.</p></div>
           {capabilities.map(([icon, title, color], i) => <article data-capability-card key={title} className={styles[`capability${i}`]}><span style={color ? { background: color } : undefined}>{typeof icon === 'string' ? <img src={webAsset(icon)} width="126" height="126" alt="" /> : React.createElement(icon, { size: 34, strokeWidth: 1.8, 'aria-hidden': true })}</span><h3>{title}</h3><p>High-impact strategies designed to deliver consistent results for your specific business goals.</p></article>)}
         </section>
       </div>
