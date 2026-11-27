@@ -83,7 +83,7 @@ export default function Advertisers() {
       <RequirementsSection className={styles.campaignGoals} title="Built Around Your Campaign Goals" items={goals} iconAssets={goalIcons} />
       <BenefitsCloud className={styles.benefitsSection} compact title="Performance" emphasis="Marketing Solutions" subtitle="Flexible solutions tailored to your goals and KPIs." items={solutions} iconAssets={solutionIcons} assetFolder="Advertisers" />
       <IndustriesSection className={styles.industryRow} hideIcons title="Industries We Serve" items={industries} folder="Advertisers" imageAssets={{ insurance: asset('Rectangle') }} />
-      <div className={styles.process}><HowItWorks scrollOnWheel className={styles.referenceProcess} steps={steps} artworkAssets={processIcons} curveAssets={processCurves} /></div>
+      <div className={styles.process}><HowItWorks scrollOnWheel wheelSpeed={.18} wheelHorizontal className={styles.referenceProcess} steps={steps} artworkAssets={processIcons} curveAssets={processCurves} /></div>
     </main>
     <div className={styles.closingArea}>
       <div className={styles.faqShell}><CampaignFAQ /></div>

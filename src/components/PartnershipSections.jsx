@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import Footer from './Footer';
+import useHorizontalWheel from '../hooks/useHorizontalWheel';
 import { publicAsset } from '../utils/publicAsset';
 import styles from './PartnershipPage.module.css';
 
@@ -34,48 +35,26 @@ export function BenefitsCloud({ title, emphasis, subtitle, items, iconAssets, as
   </section>;
 }
 
-export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It Works', label = 'Campaign process steps', showConnectors = true, scrollOnWheel = false, className = '' }) {
+export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It Works', label = 'Campaign process steps', showConnectors = true, scrollOnWheel = false, wheelSpeed = .7, wheelHorizontal = false, className = '' }) {
   const track = useRef(null);
   const [activeStep, setActiveStep] = useState(0);
   const active = useRef(0);
   const swipe = useRef(null);
   const programmaticUntil = useRef(0);
+  const cancelWheel = useHorizontalWheel(track, {enabled:scrollOnWheel, speed:wheelSpeed, captureHorizontal:wheelHorizontal});
   useEffect(() => {
     if (!scrollOnWheel || !track.current) return;
     const element = track.current;
     element.scrollLeft = 0;
     const section = element.closest('section');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0, target = element.scrollLeft;
-    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
-    const animate = () => {
-      const distance = target - element.scrollLeft;
-      element.scrollLeft += Math.abs(distance) < 1 ? distance : distance * .09;
-      if (Math.abs(target - element.scrollLeft) > 1) frame = requestAnimationFrame(animate);
-      else frame = 0;
-    };
-    const wheel = event => {
-      if (event.ctrlKey || event.metaKey) return;
-      const rawDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      const delta = rawDelta * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientWidth : 1);
-      const max = element.scrollWidth - element.clientWidth;
-      const currentTarget = frame ? target : element.scrollLeft;
-      if (!delta || max <= 1 || (delta < 0 && currentTarget <= 1) || (delta > 0 && currentTarget >= max - 1)) return;
-      event.preventDefault(); event.stopPropagation();
-      target = Math.max(0, Math.min(max, currentTarget + delta * .32));
-      if (reduced.matches) { stop(); element.scrollLeft = target; }
-      else if (!frame) frame = requestAnimationFrame(animate);
-    };
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { section.setAttribute('data-process-visible', ''); observer.disconnect(); }
     }, { threshold: .15 });
     observer.observe(section);
-    element.addEventListener('wheel', wheel, { passive:false });
-    element.addEventListener('pointerdown', stop);
-    element.addEventListener('touchstart', stop, { passive:true });
-    return () => { stop(); observer.disconnect(); element.removeEventListener('wheel',wheel); element.removeEventListener('pointerdown',stop); element.removeEventListener('touchstart',stop); };
+    return () => observer.disconnect();
   }, [scrollOnWheel]);
   const goToStep = useCallback(index => {
+    cancelWheel();
     const next = Math.max(0, Math.min(steps.length - 1, index));
     if (matchMedia('(max-width:767px)').matches) {
       active.current = next;
@@ -84,7 +63,9 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
     }
     const element = track.current;
     if (!element) return;
-    const visible = parseInt(getComputedStyle(element).getPropertyValue('--visible-steps'), 10) || 1;
+    const gap = parseFloat(getComputedStyle(element).columnGap) || 0;
+    const cardWidth = element.firstElementChild?.getBoundingClientRect().width || element.clientWidth;
+    const visible = Math.max(1, Math.floor((element.clientWidth + gap) / (cardWidth + gap)));
     const firstVisible = Math.min(next, Math.max(0, steps.length - visible));
     const card = element.children[firstVisible];
     if (!card) return;
@@ -95,7 +76,7 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
     }
     active.current = next;
     setActiveStep(next);
-  }, [steps.length]);
+  }, [steps.length, cancelWheel]);
   // Allow natural vertical page scrolling; horizontal carousel navigation is handled via
   // native touch/trackpad swipe, arrow buttons, and keyboard controls.
   const syncStep = () => {

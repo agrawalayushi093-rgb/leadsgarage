@@ -18,7 +18,7 @@ export default function Footer({ page = 'home', columns: propColumns, compactQue
       title: 'Partnership',
       links: [
         { name: 'Brands', href: '/advertisers' },
-        { name: 'Publisher', href: '#audience' },
+        { name: 'Publisher', href: '/publishers' },
         { name: 'Lead Buyer', href: '/buyers' },
       ],
     },
@@ -41,7 +41,7 @@ export default function Footer({ page = 'home', columns: propColumns, compactQue
         { name: 'Dating', href: '#solutions' },
         { name: 'Home Service', href: '/home-services' },
         { name: 'Nutra', href: '#solutions' },
-        { name: 'E-Comm', href: '#solutions' },
+        { name: 'E-Comm', href: '/e-commerce' },
         { name: 'I-Game', href: '#solutions' },
       ],
     },
@@ -49,8 +49,8 @@ export default function Footer({ page = 'home', columns: propColumns, compactQue
       title: 'Company',
       links: [
         { name: 'About Us', href: '/about-us' },
-        { name: 'Contact Us', href: '#contact' },
-        { name: 'Career', href: '#team' },
+        { name: 'Contact Us', href: '/contact-us' },
+        { name: 'Career', href: '/career' },
         { name: 'Term & Condition', href: '#contact' },
         { name: 'Privacy Policy', href: '#contact' },
         { name: 'CA Privacy Right', href: '#contact' },

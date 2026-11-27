@@ -8,7 +8,7 @@ import { ChevronDown, Menu, X, Globe, Send, Users, Target, BarChart3, Shield, Do
 const menus = {
   Partnerships: { title: 'Power in Partnership', description: 'Connect with the right people, programs, and opportunities to grow.', href: '#audience', items: [
     ['Advertisers', 'Acquire high-quality customers at scale.', Globe, '/advertisers'],
-    ['Publishers', 'Top offers and dedicated support for your audience.', Send],
+    ['Publishers', 'Top offers and dedicated support for your audience.', Send, '/publishers'],
     ['Buyer', 'Quality leads built around your business.', Target, '/buyers']
   ], feature: ['Explore our partnerships', 'Find your next growth opportunity.'] },
   Solutions: { title: 'Solutions for Growth', description: 'One partner. Multiple solutions. Built around your goals.', href: '#services', items: [
@@ -25,14 +25,12 @@ const menus = {
     ['Home Services', 'Connect with homeowners ready to take action.', House, '/home-services'],
     ['Finance', 'Reach high-intent audiences across the funnel.', DollarSign, '/finance-solutions'],
     ['Health & Beauty', 'Grow your reach and build lasting loyalty.', Heart, '/health-and-beauty'],
-    ['E-Commerce', 'Turn engaged shoppers into customers.', ShoppingBag]
+    ['E-Commerce', 'Turn engaged shoppers into customers.', ShoppingBag, '/e-commerce']
   ], feature: ['Why brands choose us', 'High-intent traffic. Real-time lead delivery.'] },
   Company: { title: 'Meet Leads Garage', description: 'Get to know our story, our team, and how to connect.', href: '#team', items: [
     ['About Us', 'Meet the people behind our success.', Users, '/about-us'],
-    ['Contact Us', 'Have a question or an idea? Let’s talk.', Mail, '#contact'],
-    ['Career', 'Connect with our team about opportunities.', Smile],
-    ['Terms & Condition', 'Contact our team for terms and conditions.', FileText, '#contact'],
-    ['Policy', 'Contact our team for policy information.', Shield, '#contact']
+    ['Contact Us', 'Have a question or an idea? Let’s talk.', Mail, '/contact-us'],
+    ['Career', 'Connect with our team about opportunities.', Smile, '/career'],
   ], feature: ['Get in Touch', 'Let’s build your next chapter of growth.'] }
 };
 

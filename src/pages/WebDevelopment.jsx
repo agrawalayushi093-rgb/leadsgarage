@@ -1,5 +1,6 @@
 import TypingHighlight from '../components/TypingHighlight';
 import usePageScroll from '../hooks/usePageScroll';
+import useHorizontalWheel from '../hooks/useHorizontalWheel';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Calculator, Smartphone, Workflow, Database } from 'lucide-react';
 import Footer from '../components/Footer';
@@ -41,7 +42,9 @@ export default function WebDevelopment() {
   const processTrackRef = useRef(null);
   const [processIndex, setProcessIndex] = useState(0);
   const processSwipe = useRef(null);
+  const cancelProcessWheel = useHorizontalWheel(processTrackRef, {speed:.7});
   const scrollProcess = direction => {
+    cancelProcessWheel();
     if (matchMedia('(max-width:767px)').matches) {
       setProcessIndex(index => Math.max(0, Math.min(processSteps.length - 1, index + direction)));
       return;
@@ -51,47 +54,7 @@ export default function WebDevelopment() {
     const step = track.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
     track.scrollBy({ left:direction * step, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   };
-  useEffect(() => {
-    const el = processTrackRef.current;
-    if (!el) return;
-    let frame = 0;
-    let target = el.scrollLeft;
-    const stop = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      target = el.scrollLeft;
-    };
-    const animate = () => {
-      const distance = target - el.scrollLeft;
-      if (Math.abs(distance) < 0.75) {
-        el.scrollLeft = target;
-        frame = 0;
-        return;
-      }
-      el.scrollLeft += distance * 0.12;
-      frame = requestAnimationFrame(animate);
-    };
-    const onWheel = e => {
-      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientWidth : 1;
-      const delta = e.deltaY * unit * 0.45;
-      const max = el.scrollWidth - el.clientWidth;
-      const next = Math.max(0, Math.min(max, (frame ? target : el.scrollLeft) + delta));
-      if (next === (frame ? target : el.scrollLeft)) return;
-      e.preventDefault();
-      target = next;
-      if (!frame) frame = requestAnimationFrame(animate);
-    };
-    el.addEventListener('wheel', onWheel, { passive: false });
-    el.addEventListener('pointerdown', stop);
-    el.addEventListener('touchstart', stop, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      el.removeEventListener('wheel', onWheel);
-      el.removeEventListener('pointerdown', stop);
-      el.removeEventListener('touchstart', stop);
-    };
-  }, []);
+
   useEffect(() => {
     const section = strengthsSection.current;
     if (!section || !window.IntersectionObserver || !section.animate) return;

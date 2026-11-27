@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, Compass } from 'lucide-react';
 import TypingHighlight from '../components/TypingHighlight';
+import useHorizontalWheel from '../hooks/useHorizontalWheel';
 import Footer from '../components/Footer';
 import { FloatingIcons } from '../components/PartnershipSections';
 import { publicAsset } from '../utils/publicAsset';
@@ -14,8 +15,10 @@ export function CRMConsultation(){ const services=[['CRM Implementation','Icon C
 const stepsTrackRef = useRef(null);
 const [activeStep, setActiveStep] = useState(0);
 const programmaticUntil = useRef(0);
+const cancelStepWheel = useHorizontalWheel(stepsTrackRef, {speed:.7});
 
 const scrollToStep = (index) => {
+  cancelStepWheel();
   const el = stepsTrackRef.current;
   if (!el) return;
   const next = Math.max(0, Math.min(steps.length - 1, index));

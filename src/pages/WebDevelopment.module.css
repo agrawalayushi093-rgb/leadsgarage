@@ -305,7 +305,7 @@
   overflow-y: hidden;
   padding: 16px 4px 28px;
   scroll-behavior: smooth;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: none;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }

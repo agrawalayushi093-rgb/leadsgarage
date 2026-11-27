@@ -54,7 +54,7 @@ export default function Buyers() {
       </section>
       <RequirementsSection title="Built Around Your Requirements" items={requirements} iconAssets={requirementIcons} />
       <BenefitsCloud title="Why Buy Leads From" emphasis="Leadsgarage?" items={benefits} assetFolder="Buyers" />
-      <HowItWorks scrollOnWheel steps={steps} artworkAssets={processIcons} curveAssets={processCurves} />
+      <HowItWorks scrollOnWheel wheelSpeed={.18} wheelHorizontal steps={steps} artworkAssets={processIcons} curveAssets={processCurves} />
       <section className={`${styles.container} ${styles.benefitSummary}`} aria-labelledby="summary-title">
         <h2 id="summary-title">Why Buy Leads From<br /><strong>Leadsgarage?</strong></h2>
         <ul>{['Quality-Focused Leads', 'Targeted Geography', 'Custom Qualification Criteria', 'Fresh Lead Delivery', 'Quality Monitoring', 'Transparent Communication'].map(benefit => <li key={benefit}><span className={styles.assetPill}><img src={publicAsset(asset('Check symbol'))} alt="" width="50" height="50" /></span>{benefit}</li>)}</ul>

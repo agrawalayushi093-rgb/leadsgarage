@@ -16,12 +16,16 @@ import HomeServices from './pages/HomeServices';
 import FinanceSolutions from './pages/FinanceSolutions';
 import HealthAndBeauty from './pages/HealthAndBeauty';
 import AboutUs from './pages/AboutUs';
+import ContactUs from './pages/ContactUs';
+import Career from './pages/Career';
+import Publisher from './pages/Publisher';
+import ECommerce from './pages/ECommerce';
 import InnerPageScreens from './pages/InnerPageScreens';
 import Navbar from './components/Navbar';
 import { pageRoutes, pageUrl } from './utils/pageRoutes';
 import { MotionConfig } from 'framer-motion';
 
-const pages = { crmConsultation: CRMConsultation, emailSms: EmailSms, home: Home, buyers: Buyers, advertisers: Advertisers, inboundCalls: InboundCallSolutions, affiliateMarketing: AffiliateMarketing, listManagement: ListManagement, webDevelopment: WebDevelopment, socialMediaMarketing: SocialMediaMarketing, insurance: InsuranceSolutions, homeServices: HomeServices, finance: FinanceSolutions, healthAndBeauty: HealthAndBeauty, about: AboutUs };
+const pages = { publisher: Publisher, eCommerce: ECommerce, career: Career, contact: ContactUs, crmConsultation: CRMConsultation, emailSms: EmailSms, home: Home, buyers: Buyers, advertisers: Advertisers, inboundCalls: InboundCallSolutions, affiliateMarketing: AffiliateMarketing, listManagement: ListManagement, webDevelopment: WebDevelopment, socialMediaMarketing: SocialMediaMarketing, insurance: InsuranceSolutions, homeServices: HomeServices, finance: FinanceSolutions, healthAndBeauty: HealthAndBeauty, about: AboutUs };
 
 export default function App() {
   const [introComplete, setIntroComplete] = useState(hasSeenIntro);
@@ -29,6 +33,12 @@ export default function App() {
   const legacyBuyers = url.searchParams.get('page') === 'buyers';
   const path = url.pathname.replace(/\/+$/, '').replace(/\/index\.html$/, '') || '/';
   const aliases = {
+    [`${import.meta.env.BASE_URL}contact-us`]: 'contact',
+    [`${import.meta.env.BASE_URL}contact`]: 'contact',
+    [`${import.meta.env.BASE_URL}career`]: 'career',
+    [`${import.meta.env.BASE_URL}publishers`]: 'publisher',
+    [`${import.meta.env.BASE_URL}publisher`]: 'publisher',
+    [`${import.meta.env.BASE_URL}e-commerce`]: 'eCommerce',
     [`${import.meta.env.BASE_URL}buyers`]: 'buyers',
     [`${import.meta.env.BASE_URL}advertisers`]: 'advertisers',
     [`${import.meta.env.BASE_URL}solutions/inbound-call-solutions`]: 'inboundCalls',

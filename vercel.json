@@ -1,5 +1,11 @@
 {
   "redirects": [
+    { "source": "/publishers", "destination": "/partnerships/publishers", "permanent": true },
+    { "source": "/publisher", "destination": "/partnerships/publishers", "permanent": true },
+    { "source": "/e-commerce", "destination": "/industries/e-commerce", "permanent": true },
+    { "source": "/career", "destination": "/company/career", "permanent": true },
+    { "source": "/contact-us", "destination": "/company/contact-us", "permanent": true },
+    { "source": "/contact", "destination": "/company/contact-us", "permanent": true },
     { "source": "/buyers", "destination": "/partnerships/buyers", "permanent": true },
     { "source": "/advertisers", "destination": "/partnerships/advertisers", "permanent": true }
   ],

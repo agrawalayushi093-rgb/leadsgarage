@@ -15,6 +15,10 @@ export const pageRoutes = {
   finance: 'industries/finance-solutions',
   healthAndBeauty: 'industries/health-and-beauty',
   about: 'company/about-us',
+  contact: 'company/contact-us',
+  career: 'company/career',
+  publisher: 'partnerships/publishers',
+  eCommerce: 'industries/e-commerce',
 };
 
 export function pageUrl(page) {
@@ -22,6 +26,12 @@ export function pageUrl(page) {
 }
 
 export function navigationUrl(href, page) {
+  if (href === '/contact-us' || href === '/contact') return pageUrl('contact');
+  if (href === '/career') return pageUrl('career');
+  if (href === '/publisher' || href === '/publishers') return pageUrl('publisher');
+  if (href === '/e-commerce') return pageUrl('eCommerce');
+  if (page === 'career' && (href === '#contact' || href === '#audience')) return pageUrl('contact');
+  if (page === 'contact' && (href === '#contact' || href === '#audience')) return '#contact-form';
   if (href === '/list-management' || href === '/listmanagement') return pageUrl('listManagement');
   if (href === '/crm-consultation') return pageUrl('crmConsultation');
   if (href === '/email-sms') return pageUrl('emailSms');

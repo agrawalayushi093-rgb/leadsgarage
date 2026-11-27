@@ -3,6 +3,7 @@ import { ArrowRight, MessageCircle, TrendingUp, Check } from 'lucide-react';
 import Footer from './Footer';
 import TypingHighlight from './TypingHighlight';
 import usePageScroll from '../hooks/usePageScroll';
+import useHorizontalWheel from '../hooks/useHorizontalWheel';
 import { publicAsset } from '../utils/publicAsset';
 
 import styles from '../pages/IndustryPage.module.css';
@@ -159,38 +160,7 @@ export default function IndustryPageTemplate({
 }) {
   usePageScroll();
   const industryTrack = useRef(null);
-  useEffect(() => {
-    const track = industryTrack.current;
-    if (!track) return;
-    let frame = 0, target = track.scrollLeft;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const cancel = () => { cancelAnimationFrame(frame); frame = 0; };
-    const animate = () => {
-      const difference = target - track.scrollLeft;
-      track.scrollLeft += Math.abs(difference) < 1 ? difference : difference * .18;
-      if (Math.abs(target - track.scrollLeft) > 1) frame = requestAnimationFrame(animate);
-      else frame = 0;
-    };
-    const wheel = event => {
-      if (event.ctrlKey || event.metaKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? track.clientWidth : 1);
-      const maximum = track.scrollWidth - track.clientWidth;
-      if (!delta || (delta < 0 && track.scrollLeft <= 1) || (delta > 0 && track.scrollLeft >= maximum - 1)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (!frame) target = track.scrollLeft;
-      target = Math.max(0, Math.min(maximum, target + delta));
-      if (reduced.matches) { cancel(); track.scrollLeft = target; }
-      else if (!frame) frame = requestAnimationFrame(animate);
-    };
-    track.addEventListener('wheel', wheel, { passive: false });
-    track.addEventListener('pointerdown', cancel);
-    track.addEventListener('touchstart', cancel, { passive: true });
-    return () => {
-      cancel(); track.removeEventListener('wheel', wheel);
-      track.removeEventListener('pointerdown', cancel); track.removeEventListener('touchstart', cancel);
-    };
-  }, [industryCards]);
+  useHorizontalWheel(industryTrack);
 
   useEffect(() => {
     const previous = document.title;
