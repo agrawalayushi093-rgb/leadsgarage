@@ -209,10 +209,10 @@
  .technology { animation-delay:-5s; }
 }
 .curvedArea { position:relative; isolation:isolate; }
-.curvedArea::before { content:''; position:absolute; inset:20% 0 35%; z-index:-1; background:radial-gradient(ellipse 80% 85% at 50% 0,transparent 72%,#dceaff 72.3%,#f4f8ff 88%,transparent 100%); pointer-events:none; }
+.curvedArea::before { content:none; }
 .strengths { width:min(90%,1200px); margin:clamp(60px,7vw,135px) auto 0; text-align:center; }
 .strengths h2,.process h2 { font-size:clamp(28px,3vw,56px); font-weight:750; line-height:1.25; }
-.strengths > p { margin-top:20px; color:#5f6570; font-size:clamp(14px,1.15vw,21px); }
+.strengthHeading > p { margin-top:20px; color:#5f6570; font-size:clamp(14px,1.15vw,21px); }
 .strengthCard { display:grid; grid-template-columns:1.2fr 1fr; gap:7%; align-items:center; width:92%; min-height:350px; margin:0 auto; padding:45px 7%; text-align:left; border-radius:32px; background:linear-gradient(160deg,#329bff,#173aca); color:white; }
 .strengthCard h3 { font-size:clamp(26px,2.5vw,46px); line-height:1.25; font-weight:650; }
 .strengthCard p { font-size:clamp(15px,1.2vw,23px); line-height:1.65; margin-top:20px; }
@@ -538,4 +538,45 @@
 }
 @media(min-width:768px) {
  :global(#web-development-main) .capabilities { row-gap:clamp(92px,9svh,116px); column-gap:clamp(36px,3.5vw,54px); }
+}
+
+/* Static Core Strengths cards: no pinning or scroll-driven transformations. */
+@media(min-width:768px) {
+ :global(#web-development-main) .strengthList { width:min(100%,clamp(700px,58vw,1104px)); max-height:clamp(340px,31vw,595px); overflow-y:auto; margin:32px auto 0; gap:12px; padding-bottom:12px; scroll-snap-type:none; }
+ :global(#web-development-main) .strengthCard { min-height:0; padding:clamp(24px,3dvh,36px) 6%; transition:none; transform:none; }
+ :global(#web-development-main) .strengthCard > img { max-height:clamp(180px,26dvh,290px); transition:none; transform:none; }
+ :global(#web-development-main) .strengthCard:hover,:global(#web-development-main) .strengthCard:hover > img { transform:none; }
+}
+
+/* Background belongs to the visible Strengths frame, not the long page wrapper. */
+.strengthFrame { position:relative; isolation:isolate; }
+.strengthFrame::before { content:''; position:absolute; z-index:-1; pointer-events:none; left:calc(50% - 50vw); width:100vw; top:0; bottom:-180px; background-image:url('/image/Rectangle 2396 (2).png'),url('/image/Rectangle 2396 (1).png'),url('/image/Rectangle 2397 (2).png'),url('/image/Rectangle 2397 (1).png'); background-position:left bottom,right bottom,left bottom,right bottom; background-size:50% 125%,50% 125%,50% 110%,50% 110%; background-repeat:no-repeat; }
+@media(min-width:1101px) and (min-height:600px) {
+ :global(#web-development-main) .strengths[data-strength-pinned] { position:relative; height:calc(var(--strength-pin-height) + var(--strength-pin-distance)); }
+ [data-strength-pinned] .strengthFrame { position:sticky; top:var(--strength-pin-top); height:var(--strength-pin-height); display:flex; flex-direction:column; justify-content:center; }
+ [data-strength-pinned] .strengthHeading { flex-shrink:0; }
+ [data-strength-pinned] .strengthWindow { flex-shrink:0; height:var(--strength-window-height); overflow:clip; margin-top:32px; }
+ :global(#web-development-main) [data-strength-pinned] .strengthList { max-height:none; overflow:visible; margin-top:0; padding-top:0; scroll-behavior:auto; }
+}
+@media(max-width:767px) { .strengthFrame::before { bottom:auto; height:680px; background-size:50% 100%; } }
+
+/* A fixed centre heading with two independently staggered card columns. */
+.capabilitiesFrame { display:contents; }
+@media(min-width:1101px) and (min-height:600px) {
+ :global(#web-development-main) .capabilities[data-capability-pinned] { display:block; position:relative; padding:0; height:calc(var(--capability-frame-height) + var(--capability-distance)); }
+ [data-capability-pinned] .capabilitiesFrame { display:block; position:sticky; top:var(--capability-top); height:var(--capability-frame-height); overflow:clip; }
+ :global(#web-development-main) [data-capability-pinned] .capabilityHeading { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:34%; margin:0; z-index:3; }
+ [data-capability-pinned] .capabilityHeading h2 { font-size:clamp(28px,2.65vw,46px); }
+ [data-capability-pinned] .capabilityHeading p { font-size:clamp(14px,1.05vw,19px); line-height:1.6; margin-top:18px; }
+ :global(#web-development-main) [data-capability-pinned] article { position:absolute; top:calc(40px + var(--capability-row) * var(--capability-step,260px)); width:28%; height:var(--capability-card-height,auto); min-height:180px; box-sizing:border-box; padding:32px 24px 26px; translate:0 calc(-1 * var(--capability-offset,0px)); opacity:1; }
+ [data-capability-pinned] article:nth-of-type(odd) { left:2%; }
+ [data-capability-pinned] article:nth-of-type(even) { right:2%; }
+}
+/* Balanced type and spacing for the static Strengths cards. */
+:global(#web-development-main) .strengthHeading h2 { font-size:clamp(28px,2.6vw,46px); letter-spacing:-.025em; }
+.strengthHeading > p { max-width:650px; margin:16px auto 0; line-height:1.6; color:#687485; }
+@media(min-width:768px) {
+ :global(#web-development-main) .strengthCard { border:1px solid #ffffff24; border-radius:22px; gap:6%; }
+ :global(#web-development-main) .strengthCard h3 { font-size:clamp(23px,min(2vw,3.8dvh),36px); font-weight:650; letter-spacing:-.025em; line-height:1.25; }
+ :global(#web-development-main) .strengthCard p { font-size:clamp(14px,min(1.03vw,2.1dvh),18px); line-height:1.7; margin-top:16px; max-width:43ch; color:#f2f7ff; }
 }

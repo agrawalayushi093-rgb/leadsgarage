@@ -1,6 +1,8 @@
 import TypingHighlight from '../components/TypingHighlight';
 import usePageScroll from '../hooks/usePageScroll';
 import useHorizontalWheel from '../hooks/useHorizontalWheel';
+import usePinnedStrengths from '../hooks/usePinnedStrengths';
+import usePinnedCapabilities from '../hooks/usePinnedCapabilities';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Calculator, Smartphone, Workflow, Database } from 'lucide-react';
 import Footer from '../components/Footer';
@@ -38,7 +40,12 @@ const strengths = [
 export default function WebDevelopment() {
   usePageScroll();
   const strengthsSection = useRef(null);
+  const strengthsFrame = useRef(null);
+  const strengthsTrack = useRef(null);
+  usePinnedStrengths(strengthsSection, strengthsFrame, strengthsTrack);
   const capabilitiesSection = useRef(null);
+  const capabilitiesFrame = useRef(null);
+  usePinnedCapabilities(capabilitiesSection, capabilitiesFrame);
   const processTrackRef = useRef(null);
   const [processIndex, setProcessIndex] = useState(0);
   const processSwipe = useRef(null);
@@ -60,7 +67,7 @@ export default function WebDevelopment() {
     const capabilitiesRoot = capabilitiesSection.current;
     if (!strengthsRoot || !capabilitiesRoot || !window.IntersectionObserver || !Element.prototype.animate) return;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const elements = [...strengthsRoot.querySelectorAll('[data-strength-reveal]'), ...capabilitiesRoot.querySelectorAll('[data-capability-heading],[data-capability-card]')];
+    const elements = [...capabilitiesRoot.querySelectorAll('[data-capability-heading],[data-capability-card]')];
     const revealed = new Set();
     const animations = new Map();
     const cancel = element => {
@@ -86,6 +93,7 @@ export default function WebDevelopment() {
     };
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
+        if (entry.target.closest('[data-capability-pinned]')) { cancel(entry.target); revealed.delete(entry.target); return; }
         if (!entry.isIntersecting) {
           revealed.delete(entry.target);
           cancel(entry.target);
@@ -156,18 +164,18 @@ export default function WebDevelopment() {
       </section>
 
       <div className={styles.curvedArea}>
-        <section ref={strengthsSection} className={styles.strengths} aria-labelledby="strengths-title">
-          <h2 id="strengths-title" data-strength-reveal>Our Core Strengths</h2>
-          <p data-strength-reveal>Everything you need to fill your sales pipeline with ready-to-buy prospects.</p>
-          <div className={styles.strengthList} role="region" data-native-scroll aria-label="Core strengths" tabIndex={0}>{strengths.map(([title, description, image, alt], index) => <article key={title} data-strength-reveal className={`${styles.strengthCard} ${styles[`strength${index}`]}`}>
+        <section ref={strengthsSection} className={styles.strengths} aria-labelledby="strengths-title" data-native-page-scroll><div ref={strengthsFrame} className={styles.strengthFrame}>
+          <header className={styles.strengthHeading}><h2 id="strengths-title">Our Core Strengths</h2>
+          <p>Everything you need to fill your sales pipeline with ready-to-buy prospects.</p></header>
+          <div className={styles.strengthWindow}><div ref={strengthsTrack} className={styles.strengthList} data-native-scroll role="region" aria-label="Core strengths" tabIndex={0}>{strengths.map(([title, description, image, alt], index) => <article key={title} className={`${styles.strengthCard} ${styles[`strength${index}`]}`}>
             <div><h3>{title}</h3><p>{description}</p></div>
             <img src={webAsset(image)} width="410" height="302" alt={alt} loading="lazy" />
-          </article>)}</div>
+          </article>)}</div></div></div>
         </section>
 
-        <section ref={capabilitiesSection} data-native-scroll tabIndex={0} className={styles.capabilities} aria-labelledby="capabilities-title">
+        <section ref={capabilitiesSection} data-native-scroll tabIndex={0} className={styles.capabilities} aria-labelledby="capabilities-title" data-native-page-scroll><div ref={capabilitiesFrame} className={styles.capabilitiesFrame}>
           <div className={styles.capabilityHeading} data-capability-heading><h2 id="capabilities-title">What We <br />Can Develop</h2><p>Flexible solutions tailored to<br />your goals and KPIs.</p></div>
-          {capabilities.map(([icon, title, color], i) => <article data-capability-card key={title} className={styles[`capability${i}`]}><span style={color ? { background: color } : undefined}>{typeof icon === 'string' ? <img src={webAsset(icon)} width="126" height="126" alt="" /> : React.createElement(icon, { size: 34, strokeWidth: 1.8, 'aria-hidden': true })}</span><h3>{title}</h3><p>High-impact strategies designed to deliver consistent results for your specific business goals.</p></article>)}
+          {capabilities.map(([icon, title, color], i) => <article data-capability-card key={title} style={{'--capability-row':Math.floor(i / 2)}} className={styles[`capability${i}`]}><span style={color ? { background: color } : undefined}>{typeof icon === 'string' ? <img src={webAsset(icon)} width="126" height="126" alt="" /> : React.createElement(icon, { size: 34, strokeWidth: 1.8, 'aria-hidden': true })}</span><h3>{title}</h3><p>High-impact strategies designed to deliver consistent results for your specific business goals.</p></article>)}</div>
         </section>
       </div>
 
