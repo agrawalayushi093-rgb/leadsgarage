@@ -1743,6 +1743,81 @@
  .healthAndBeauty .benefitItem { padding:18px; }
 }
 
+/* These industry clouds share the four-label reference composition. */
+:is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] {
+ --cloud-icon:clamp(64px,6vw,98px);
+ width:min(88%,1320px) !important;
+ min-height:clamp(340px,27vw,450px) !important;
+ margin-block:clamp(32px,4vw,64px) !important;
+}
+:is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-tags] > li {
+ font-weight:500;
+ padding:10px 14px !important;
+ gap:9px !important;
+}
+:is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-tags] > li > span { width:28px !important; height:28px !important; }
+.finance .cloudSection[data-cloud-stage] [data-cloud-tags] > li:first-child > span { background:white; color:#2864ff; }
+:is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(1) { transform:rotate(7deg) !important; }
+:is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(2) { transform:rotate(-5deg) !important; }
+:is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(3) { transform:rotate(-3deg) !important; }
+:is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(4) { transform:rotate(3deg) !important; }
+@media(prefers-reduced-motion:no-preference) {
+ :is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-tags] > li,
+ :is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-icons] img { animation:insuranceCloudFloat 5.5s ease-in-out infinite !important; }
+ :is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(2n),
+ :is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-icons] img:nth-child(2n) { animation-delay:-2.2s !important; animation-duration:6.4s !important; }
+ :is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(3),
+ :is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] [data-cloud-icons] img:nth-child(3) { animation-delay:-3.6s !important; animation-duration:5.9s !important; }
+}
+@keyframes insuranceCloudFloat { 0%,100% { translate:0 0; } 50% { translate:0 -10px; } }
+@media(max-width:767px) {
+ :is(.insurance,.finance,.healthAndBeauty) .cloudSection[data-cloud-stage] { --cloud-icon:62px; width:90% !important; min-height:0 !important; }
+}
+
+/* Home Services metrics frame the heading without covering it. */
+.homeServices .cloudSection[data-cloud-stage] {
+ --cloud-icon:clamp(64px,6vw,98px);
+ width:min(88%,1320px) !important;
+ min-height:clamp(340px,27vw,450px) !important;
+ margin-block:clamp(32px,4vw,64px) !important;
+}
+.homeServices .cloudSection[data-cloud-stage] [data-cloud-copy] h2 { font-weight:400; }
+.homeServices .cloudSection[data-cloud-stage] [data-cloud-copy] h2 strong { font-weight:700; }
+.homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] {
+ inset:16% 5% !important;
+ width:90% !important;
+ grid-template-columns:22% 22% !important;
+}
+.homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] > li {
+ width:100% !important;
+ min-width:0 !important;
+ max-width:230px !important;
+ padding:clamp(14px,1.4vw,22px) 10px !important;
+ border-radius:14px;
+ text-align:center;
+ align-items:center;
+ box-shadow:none;
+}
+.homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] > li strong { font-size:clamp(24px,2.3vw,38px); font-weight:650; line-height:1.15; }
+.homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] > li small { font-size:clamp(13px,1.1vw,18px); font-weight:400; line-height:1.4; }
+.homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(1) { transform:rotate(6deg) !important; }
+.homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(2) { transform:rotate(-5deg) !important; }
+.homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(3) { transform:rotate(-5deg) !important; }
+.homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(4) { transform:rotate(3deg) !important; }
+@media(prefers-reduced-motion:no-preference) {
+ .homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] > li,
+ .homeServices .cloudSection[data-cloud-stage] [data-cloud-icons] img { animation:homeServicesCloudFloat 5.5s ease-in-out infinite !important; }
+ .homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(2n),
+ .homeServices .cloudSection[data-cloud-stage] [data-cloud-icons] img:nth-child(2n) { animation-delay:-2.2s !important; animation-duration:6.4s !important; }
+ .homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] > li:nth-child(3),
+ .homeServices .cloudSection[data-cloud-stage] [data-cloud-icons] img:nth-child(3) { animation-delay:-3.6s !important; animation-duration:5.9s !important; }
+}
+@keyframes homeServicesCloudFloat { 0%,100% { translate:0 0; } 50% { translate:0 -10px; } }
+@media(max-width:767px) {
+ .homeServices .cloudSection[data-cloud-stage] { --cloud-icon:62px; width:90% !important; min-height:0 !important; }
+ .homeServices .cloudSection[data-cloud-stage] [data-cloud-tags] { inset:auto !important; width:100% !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+}
+
 /* Health hero copy follows the supplied four-line composition. */
 .healthAndBeauty .heroCopy { min-width:0; }
 .healthAndBeauty .eyebrow { text-transform:uppercase; font-size:11px; font-weight:600; margin-bottom:22px; }

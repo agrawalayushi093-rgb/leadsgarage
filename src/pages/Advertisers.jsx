@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import usePageScroll from '../hooks/usePageScroll';
-import { ArrowRight, BadgeCheck, ChartNoAxesCombined, ChartNoAxesColumnIncreasing, Headphones, Heart, House, Landmark, Layers, Leaf, ShieldCheck, ShoppingCart, SlidersHorizontal, Target, Users, Zap } from 'lucide-react';
+import { ArrowRight, BadgeCheck, ChartNoAxesCombined, ChartNoAxesColumnIncreasing, Headphones, Heart, House, Landmark, Layers, Leaf, Rocket, ShieldCheck, ShoppingCart, SlidersHorizontal, Target, Users, Zap } from 'lucide-react';
 import { BenefitsCloud, HowItWorks, IndustriesSection, SiteFooter, RequirementsSection } from '../components/PartnershipSections';
 import { publicAsset } from '../utils/publicAsset';
 import shared from '../components/PartnershipPage.module.css';
@@ -17,7 +17,7 @@ const goals = [
 const solutions = ['Lead Generation (CPL)', 'Email Marketing', 'Pay Per Call', 'Native & Display', 'Cost Per Acquisition', 'Mobile Marketing'];
 const asset = name => `/image/Advertisers/${name}.png`;
 const goalIcons = ['Icon bg', 'Icon bg (1)', 'Icon bg (2)', 'Icon bg (3)', 'Icon bg (4)', 'Icon bg (5)'].map(asset);
-const solutionIcons = ['Check symbol (1)', 'Check symbol (2)', 'Check symbol', 'Check symbol (3)', 'Check symbol (1)', 'Check symbol (4)'].map(asset);
+const solutionIcons = ['Check symbol (1)', 'Check symbol (2)', 'Check symbol', 'Check symbol (3)', null, 'Check symbol (4)'].map(name => name ? asset(name) : null);
 const processIcons = ['Group 40217', 'Group 40217 (1)', 'Group 40217 (2)', 'Group 40217 (3)'].map(asset);
 const processCurves = ['Frame 1000004767', 'Frame 1000004767 (1)', 'Frame 1000004767 (2)', 'Frame 1000004767 (3)'].map(asset);
 const industries = [
@@ -71,7 +71,7 @@ export default function Advertisers() {
           <span className={shared.eyebrow}>ADVERTISERS</span>
           <h1 id="advertisers-title">Performance That<br className={shared.desktopBreak} /> Delivers <span>Real Results.</span></h1>
           <p>High-quality, intent-driven traffic that converts. Scale your customer acquisition with Leadsgarage.</p>
-          <div className={styles.heroActions}><a className={styles.mintButton} href="#contact">Let's Work Together</a><a className={styles.outlineButton} href="#contact">Start Your Campaign</a></div>
+          <div className={styles.heroActions}><a data-cta="primary" className={styles.mintButton} href="#contact">Let's Work Together</a><a data-cta="secondary" className={styles.outlineButton} href="#contact">Start Your Campaign</a></div>
         </div>
         <div data-hero-art className={styles.heroVisual}>
           <img className={styles.macbook} src={publicAsset('/image/Advertisers/MacBook Air (15 inch).png')} width="1204" height="791" alt="MacBook displaying a performance overview with campaign metrics and growth charts." fetchPriority="high" />
@@ -81,8 +81,8 @@ export default function Advertisers() {
         </div>
       </section>
       <RequirementsSection className={styles.campaignGoals} title="Built Around Your Campaign Goals" items={goals} iconAssets={goalIcons} />
-      <BenefitsCloud className={styles.benefitsSection} compact title="Performance" emphasis="Marketing Solutions" subtitle="Flexible solutions tailored to your goals and KPIs." items={solutions} iconAssets={solutionIcons} assetFolder="Advertisers" />
-      <IndustriesSection className={styles.industryRow} hideIcons title="Industries We Serve" items={industries} folder="Advertisers" imageAssets={{ insurance: asset('Rectangle') }} />
+      <BenefitsCloud className={styles.benefitsSection} compact title="Performance" emphasis="Marketing Solutions" subtitle="Flexible solutions tailored to your goals and KPIs." items={solutions} iconAssets={solutionIcons} icons={[null, null, null, null, Rocket]} assetFolder="Advertisers" />
+      <IndustriesSection className={styles.industryRow} hideIcons title="Industries We Serve" items={industries} folder="Advertisers" autoLoop imageAssets={{ finance: '/image/Advertisers/finance.webp', insurance: asset('Rectangle'), 'home-services': asset('Rectangle (2)'), dating: asset('Rectangle (1)'), 'e-commerce': asset('E-Commerce') }} />
       <div className={styles.process}><HowItWorks scrollOnWheel wheelSpeed={.18} wheelHorizontal className={styles.referenceProcess} steps={steps} artworkAssets={processIcons} curveAssets={processCurves} /></div>
     </main>
     <div className={styles.closingArea}>

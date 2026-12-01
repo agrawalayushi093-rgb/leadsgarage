@@ -131,8 +131,8 @@ export default function WebDevelopment() {
           <h1 id="web-title">Transforming Ideas In<br /><span><TypingHighlight>Digital Solutions</TypingHighlight></span></h1>
           <p>At Leadsgarage, we help organizations turn ideas into scalable digital products that improve efficiency, enhance customer experiences, and accelerate business growth.</p>
           <div className={styles.heroButtons}>
-            <a className={styles.button} href="#contact">Start Your Project</a>
-            <a className={styles.secondaryButton} href="#contact">Get Expert Guidance</a>
+            <a data-cta="primary" className={styles.button} href="#contact">Start Your Project</a>
+            <a data-cta="secondary" className={styles.secondaryButton} href="#contact">Get Expert Guidance</a>
           </div>
         </div>
         <div data-hero-art className={styles.heroVisual}>
@@ -226,7 +226,7 @@ export default function WebDevelopment() {
         <FloatingIcons />
         <h2 id="web-cta-title">Unlock the Power of<br />Digital Solutions</h2>
         <p>Let's discuss how we can help your business reach new heights</p>
-        <a href="#contact" className={styles.connect}>Let’s connect <span><ArrowRight size={20} /></span></a>
+        <a data-cta="brand" href="#contact" className={styles.connect}>Let’s connect <span><ArrowRight size={20} /></span></a>
       </section>
       <Footer page="webDevelopment" />
     </div>

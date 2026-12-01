@@ -148,8 +148,50 @@
    Section 3: Benefits Cloud (Performance Marketing Solutions)
    ========================================================================== */
 .benefitsSection {
-  margin-block: clamp(70px, 8vw, 140px) !important;
-  padding-block: clamp(30px, 4vw, 60px) !important;
+  margin-block: clamp(40px, 5vw, 80px) !important;
+  padding-block: clamp(20px, 3dvh, 32px) !important;
+}
+
+/* Reference composition: small tilted labels around a clear central heading. */
+:global(#advertisers-main) .benefitsSection [data-cloud-stage] {
+  --cloud-icon: clamp(64px, 6vw, 98px);
+  width: min(100%, 1320px) !important;
+  min-height: clamp(340px, 27vw, 450px) !important;
+  margin-inline: auto;
+}
+:global(#advertisers-main) .benefitsSection [data-cloud-tags] > li {
+  font-weight: 500;
+  padding: 10px 14px !important;
+  gap: 9px !important;
+}
+:global(#advertisers-main) .benefitsSection [data-cloud-tags] > li > span {
+  width: 28px !important;
+  height: 28px !important;
+}
+:global(#advertisers-main) .benefitsSection [data-cloud-tags] > li:nth-child(1) { transform: rotate(7deg) !important; }
+:global(#advertisers-main) .benefitsSection [data-cloud-tags] > li:nth-child(2) { transform: rotate(-5deg) !important; }
+:global(#advertisers-main) .benefitsSection [data-cloud-tags] > li:nth-child(3) { transform: rotate(-3deg) !important; }
+:global(#advertisers-main) .benefitsSection [data-cloud-tags] > li:nth-child(4) { transform: rotate(2deg) !important; }
+:global(#advertisers-main) .benefitsSection [data-cloud-tags] > li:nth-child(5) { transform: rotate(-7deg) !important; }
+:global(#advertisers-main) .benefitsSection [data-cloud-tags] > li:nth-child(5) > span { color: #00b69b; }
+:global(#advertisers-main) .benefitsSection [data-cloud-tags] > li:nth-child(6) { transform: rotate(7deg) !important; }
+:global(#advertisers-main) .benefitsSection [data-cloud-icons] img:nth-child(1) { top: auto !important; bottom: 0 !important; }
+:global(#advertisers-main) .benefitsSection [data-cloud-icons] img:nth-child(3) { top: 0 !important; bottom: auto !important; }
+@media (prefers-reduced-motion: no-preference) {
+  :global(#advertisers-main) .benefitsSection [data-cloud-tags] > li,
+  :global(#advertisers-main) .benefitsSection [data-cloud-icons] img {
+    animation: advertiserCloudFloat 5.5s ease-in-out infinite !important;
+  }
+  :global(#advertisers-main) .benefitsSection [data-cloud-tags] > li:nth-child(2n),
+  :global(#advertisers-main) .benefitsSection [data-cloud-icons] img:nth-child(2n) { animation-delay: -2.2s !important; animation-duration: 6.4s !important; }
+  :global(#advertisers-main) .benefitsSection [data-cloud-tags] > li:nth-child(3n) { animation-delay: -3.6s !important; animation-duration: 5.9s !important; }
+}
+@keyframes advertiserCloudFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@media (max-width: 767px) {
+  :global(#advertisers-main) .benefitsSection [data-cloud-stage] {
+    --cloud-icon: 62px;
+    min-height: 0 !important;
+  }
 }
 
 /* ==========================================================================
@@ -221,7 +263,7 @@
 .closingArea {
   width: calc(100% - 4.4%);
   max-width: 1836px;
-  margin: clamp(80px, 9vw, 160px) auto clamp(40px, 4vw, 60px) !important;
+  margin: clamp(32px, 4vw, 72px) auto clamp(40px, 4vw, 60px) !important;
   border-radius: clamp(32px, 3.125vw, 60px);
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 36%, #438bec 0%, transparent 65%), linear-gradient(155deg, #2c60df 0%, #1652df 38%, #3375df 80%);
@@ -261,11 +303,13 @@
 
 .faq {
   position: relative;
+  min-height: 0;
+  height: auto;
   isolation: isolate;
   overflow: hidden;
   color: white;
   text-align: center;
-  padding: clamp(70px, 7vw, 120px) 6% clamp(50px, 5vw, 90px) !important;
+  padding: clamp(44px, 5vw, 72px) 6% clamp(32px, 4vw, 56px) !important;
 }
 
 .faq::before {
@@ -288,14 +332,14 @@
 
 .faq h2 {
   font-size: clamp(30px, 3.2vw, 52px);
-  margin-bottom: clamp(36px, 4vw, 64px) !important;
+  margin: 0 0 clamp(24px, 3dvh, 36px) !important;
 }
 
 .questions {
   position: relative;
   isolation: isolate;
-  width: min(65%, 1020px);
-  margin: auto;
+  width: min(100%, 960px);
+  margin: 0 auto;
   display: grid;
   gap: clamp(16px, 1.8vw, 24px) !important;
 }
@@ -303,19 +347,20 @@
 .questions details {
   border: 1px solid #ffffff55;
   border-radius: 16px;
-  background: linear-gradient(110deg, #1745b84d, #ffffff1a);
+  background: #ffffff1f;
   text-align: left;
   overflow: hidden;
-  transition: background 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.questions details:first-child {
-  background: #193476cc;
+@media (hover:hover) and (pointer:fine) {
+  .questions details:hover {
+    background: #193476cc;
+    border-color: #ffffff80;
+  }
 }
 
-.questions details[open] {
-  background: #193476dd;
-}
+.questions summary:focus-visible { outline:2px solid white; outline-offset:-5px; border-radius:14px; }
 
 .questions summary {
   display: flex;
@@ -373,7 +418,7 @@
   align-items: center;
   justify-content: center;
   gap: 40px;
-  margin-top: clamp(48px, 5vw, 76px) !important;
+  margin-top: clamp(24px, 3dvh, 36px) !important;
   font-size: clamp(16px, 1.1vw, 21px);
   font-weight: 600;
 }
@@ -486,7 +531,7 @@
   }
 
   .questions {
-    width: 85%;
+    width: min(100%, 960px);
   }
 }
 
@@ -541,7 +586,7 @@
   }
 
   .faq {
-    padding: 50px 18px 40px !important;
+    padding: 40px 18px 32px !important;
   }
 
   .faq h2 {
@@ -554,7 +599,7 @@
   }
 
   .faqActions {
-    margin-top: 36px !important;
+    margin-top: 24px !important;
     gap: 20px;
   }
 }
@@ -567,12 +612,12 @@
 }
 @media(min-width:1101px) and (min-height:600px) {
  .heroVisual { max-height:calc(100svh - var(--section-nav,80px) - 72px); }
- .faq { box-sizing:border-box; min-height:100svh; display:flex; flex-direction:column; justify-content:center; padding-block:calc(var(--section-nav,80px) + 24px) 40px !important; }
+ .faq { box-sizing:border-box; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; padding-block:clamp(44px,5dvh,64px) clamp(32px,4dvh,52px) !important; }
  .faq h2 { font-size:clamp(28px,min(2.8vw,4.8dvh),48px); }
  .questions { gap:12px !important; }
- .questions summary { padding:16px 20px; font-size:14px; }
- .questions p { font-size:14px; line-height:1.6; }
- .faqActions { margin-top:32px !important; }
+ .questions summary { padding:14px 20px; font-size:clamp(15px,.95vw,18px); }
+ .questions p { font-size:clamp(14px,.9vw,17px); line-height:1.6; }
+ .faqActions { margin-top:clamp(24px,3dvh,32px) !important; }
 }
 @media(min-width:768px) {
  :global(#advertisers-main) > .process { min-height:0; margin-block:0 !important; padding-block:clamp(40px,5vw,72px) !important; }

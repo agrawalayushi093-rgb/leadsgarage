@@ -106,7 +106,7 @@ export default function Career() {
     <div className={shared.heroCopy}>
      <h1 id="career-title">Build. Learn.<br/>Grow. Together.</h1>
      <p>We're a team of marketers, builders, creators and problem-solvers who believe great work happens when people have the freedom to think, learn and make an impact.</p>
-     <a className={shared.mintButton} href="#career-apply">Let's Work Together</a>
+     <a data-cta="primary" className={shared.mintButton} href="#career-apply">Let's Work Together</a>
     </div>
     <img className={shared.heroArt} src={publicAsset('/image/Contact/image 163.png')} width="836" height="717" alt="Connect with the Leads Garage team" fetchPriority="high"/>
     <img className={shared.cornerArt} src={publicAsset('/image/Contact/image 164.png')} width="216" height="241" alt="" aria-hidden="true"/>
@@ -125,7 +125,7 @@ export default function Career() {
    </section>
    <section id="career-apply" className={styles.applySection} aria-labelledby="career-apply-title">
     <div className={styles.applyVisual}>
-     <div className={styles.applyCard}><h2>Think You'd Be<br/>a Great Fit?</h2><p>Send us your CV and let's start a conversation about what's possible.</p><a className={styles.cvButton} href={applyHref}>Send Your CV <FileCheck2 size={24}/></a><a className={styles.email} href="mailto:info@leadsgarage.com"><Mail size={20}/>info@leadsgarage.com</a></div>
+     <div className={styles.applyCard}><h2>Think You'd Be<br/>a Great Fit?</h2><p>Send us your CV and let's start a conversation about what's possible.</p><a data-cta="brand" className={styles.cvButton} href={applyHref}>Send Your CV <FileCheck2 size={24}/></a><a className={styles.email} href="mailto:info@leadsgarage.com"><Mail size={20}/>info@leadsgarage.com</a></div>
      <div className={`${styles.sticker} ${styles.communication}`}><img src={asset('Figure [careers-values-card-image-wrap].png')} width="242" height="174" alt="" loading="lazy"/><p>Clear<br/><span>Communication</span></p></div>
      <div className={`${styles.sticker} ${styles.customer}`}><img src={asset('Figure [careers-values-card-image-wrap] (1).png')} width="250" height="174" alt="" loading="lazy"/><p>Customer<br/><span>Focus</span></p></div>
     </div>
@@ -139,7 +139,7 @@ export default function Career() {
    <section className={shared.cta} aria-labelledby="career-cta-title">
     <div className={shared.floatingIcons} aria-hidden="true">{['Group 40197.png','Group 40195.png','Group 40198.png','Group 40196.png'].map(file => <img key={file} src={asset(file)} alt="" width="150" height="150"/>)}</div>
     <h2 id="career-cta-title">Unlock the Power of<br/>Quality Leads</h2><p>Let's discuss how we can help your business reach new heights</p>
-    <a className={shared.connectButton} href={publicAsset('/company/contact-us')}>Let’s connect <span><ArrowRight size={22}/></span></a>
+    <a data-cta="brand" className={shared.connectButton} href={publicAsset('/company/contact-us')}>Let’s connect <span><ArrowRight size={22}/></span></a>
     <img className={shared.footerArt} src={asset('Frame 1000004766.png')} width="1620" height="440" alt="Quality traffic, real leads, customer insights and global opportunities" loading="lazy"/>
    </section>
    <Footer page="career"/>

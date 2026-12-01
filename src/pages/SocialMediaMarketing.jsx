@@ -75,8 +75,8 @@ export default function SocialMediaMarketing() {
             At LeadsGarage, we help businesses turn their social presence into a strategic growth channel through creative content, targeted campaigns, audience engagement, and performance-driven optimization.
           </p>
           <div className={screen.heroActions}>
-            <a className={screen.btnPrimary} href="#contact">Grow Your Brand</a>
-            <a className={screen.btnSecondary} href="#contact">Get Expert Guidance</a>
+            <a data-cta="primary" className={screen.btnPrimary} href="#contact">Grow Your Brand</a>
+            <a data-cta="secondary" className={screen.btnSecondary} href="#contact">Get Expert Guidance</a>
           </div>
         </div>
         <div className={screen.socialHeroVisual}>
@@ -95,7 +95,7 @@ export default function SocialMediaMarketing() {
         <p className={`${styles.intro} ${screen.benefitSubtitle}`}>When used strategically, social media can create powerful opportunities for growth and long-term success.</p>
         <div className={`${styles.cards} ${screen.benefitGrid}`} role="region" aria-label="Social media benefits" tabIndex={0}>
           {benefits.map(([, title, description], index) => (
-            <article className={`${styles.card} ${screen.benefitCard}`} key={title}>
+            <article data-polish-card className={`${styles.card} ${screen.benefitCard}`} key={title}>
               <img className={`${assets.benefitIcon} ${screen.benefitIcon}`} src={socialAsset(benefitIcons[index])} width="66" height="66" alt="" />
               <h3 className={screen.benefitTitle}>{title}</h3>
               <p className={screen.benefitDescription}>{description}</p>
@@ -116,7 +116,7 @@ export default function SocialMediaMarketing() {
         </div>
         <div className={screen.serviceGrid} role="region" aria-label="Social media services" tabIndex={0}>
           {services.map(([Icon, title, description, color], index) => (
-            <article key={title} className={screen.serviceCard} style={{ '--accent': color }}>
+            <article data-polish-card key={title} className={screen.serviceCard} style={{ '--accent': color }}>
               {serviceIcons[index] ? (
                 <img className={screen.serviceIcon} src={socialAsset(serviceIcons[index])} width="57" height="57" alt="" />
               ) : (
@@ -196,7 +196,7 @@ export default function SocialMediaMarketing() {
         <p className={screen.footerCtaDesc}>
           Tell us about your campaign, target audience, and traffic requirements. We'll work with you to build a customer acquisition solution around your goals.
         </p>
-        <a className={screen.connectButton} href="#contact">
+        <a data-cta="brand" className={screen.connectButton} href="#contact">
           Let's connect <span className={screen.connectButtonArrow}><ArrowRight size={18} /></span>
         </a>
       </section>

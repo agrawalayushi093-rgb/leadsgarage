@@ -45,7 +45,7 @@ export default function InboundCallSolutions() {
           <span className={shared.eyebrow}>INBOUND CALL SOLUTIONS</span>
           <h1 id="inbound-calls-title">Turn Inbound Calls Into<br /><span><TypingHighlight>Real Opportunities.</TypingHighlight></span></h1>
           <p>Connect your business with high-intent customers through quality inbound calls and performance-driven call solutions.</p>
-          <div className={styles.heroActions}><a className={styles.squareButton} href="#contact">Get Started</a><a className={styles.outlineButton} href="#contact">Get Expert Guidance</a></div>
+          <div className={styles.heroActions}><a data-cta="primary" className={styles.squareButton} href="#contact">Get Started</a><a data-cta="secondary" className={styles.outlineButton} href="#contact">Get Expert Guidance</a></div>
         </div>
         <div data-hero-art className={`${styles.callHeroArt} ${heroStyles.visual}`}>
           <img className={heroStyles.orbit} src={inboundAsset('Orbit.png')} alt="" aria-hidden="true" />
@@ -97,6 +97,6 @@ export default function InboundCallSolutions() {
         </div>
       </section>
     </main>
-    <div className={styles.inboundClosing}><SiteFooter page="inboundCalls" /></div>
+    <div className={styles.inboundClosing}><SiteFooter page="inboundCalls" title={<>Ready to Start Buying Quality <br />Leads?</>} description="Tell us what you're looking for, and our team will work with you to build a lead-generation campaign around your requirements." /></div>
   </div>;
 }

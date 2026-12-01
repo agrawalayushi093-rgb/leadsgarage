@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import '../components/CloudSections.css';
 import { ArrowRight, Check, Layers, RefreshCw } from 'lucide-react';
 import Footer from '../components/Footer';
 import TypingHighlight from '../components/TypingHighlight';
@@ -95,10 +96,10 @@ export default function ListManagement() {
                   relevant people and create better opportunities.
                 </p>
                 <div className={styles.heroActions}>
-                  <a href="#contact" className={styles.primaryBtn}>
+                  <a data-cta="primary" href="#contact" className={styles.primaryBtn}>
                     Request Data
                   </a>
-                  <a href="#contact" className={styles.secondaryBtn}>
+                  <a data-cta="secondary" href="#contact" className={styles.secondaryBtn}>
                     Talk to Our Team
                   </a>
                 </div>
@@ -192,13 +193,13 @@ export default function ListManagement() {
             ================================================================= */}
         <section className={styles.requirementsSection} aria-labelledby="requirements-heading">
           <div className={styles.sectionContainer}>
-            <div className={styles.requirementsStage}>
+            <div data-cloud-stage className={styles.requirementsStage}>
               {/* Floating 3D Tiles */}
               <img
                 src={asset('Group 40197.png')}
                 alt=""
                 aria-hidden="true"
-                className={`${styles.tile3d} ${styles.tileLock}`}
+                data-cloud-icon className={`${styles.tile3d} ${styles.tileLock}`}
                 width="76"
                 height="78"
               />
@@ -206,7 +207,7 @@ export default function ListManagement() {
                 src={asset('Group 40195.png')}
                 alt=""
                 aria-hidden="true"
-                className={`${styles.tile3d} ${styles.tileMail}`}
+                data-cloud-icon className={`${styles.tile3d} ${styles.tileMail}`}
                 width="72"
                 height="74"
               />
@@ -214,7 +215,7 @@ export default function ListManagement() {
                 src={asset('Group 40198.png')}
                 alt=""
                 aria-hidden="true"
-                className={`${styles.tile3d} ${styles.tilePlane}`}
+                data-cloud-icon className={`${styles.tile3d} ${styles.tilePlane}`}
                 width="72"
                 height="74"
               />
@@ -222,33 +223,33 @@ export default function ListManagement() {
                 src={asset('Group 40196.png')}
                 alt=""
                 aria-hidden="true"
-                className={`${styles.tile3d} ${styles.tileBell}`}
+                data-cloud-icon className={`${styles.tile3d} ${styles.tileBell}`}
                 width="72"
                 height="74"
               />
 
               {/* Tilted Colored Badges */}
-              <div className={`${styles.tiltedBadge} ${styles.badgeScalable}`}>
+              <div data-cloud-tag className={`${styles.tiltedBadge} ${styles.badgeScalable}`}>
                 <img src={asset('Check symbol.png')} alt="" className={styles.tiltedBadgeIcon} width="20" height="20" />
                 <span>Scalable Data</span>
               </div>
 
-              <div className={`${styles.tiltedBadge} ${styles.badgeSegmented}`}>
+              <div data-cloud-tag className={`${styles.tiltedBadge} ${styles.badgeSegmented}`}>
                 <img src={asset('Check symbol (1).png')} alt="" className={styles.tiltedBadgeIcon} width="20" height="20" />
                 <span>Segmented Audiences</span>
               </div>
 
-              <h2 id="requirements-heading" className={styles.requirementsHeading}>
+              <h2 data-cloud-copy id="requirements-heading" className={styles.requirementsHeading}>
                 Built Around Your <br />
                 Campaign Requirements
               </h2>
 
-              <div className={`${styles.tiltedBadge} ${styles.badgeGeo}`}>
+              <div data-cloud-tag className={`${styles.tiltedBadge} ${styles.badgeGeo}`}>
                 <img src={asset('Check symbol (2).png')} alt="" className={styles.tiltedBadgeIcon} width="20" height="20" />
                 <span>Geo-Specific Reach</span>
               </div>
 
-              <div className={`${styles.tiltedBadge} ${styles.badgeTargeted}`}>
+              <div data-cloud-tag className={`${styles.tiltedBadge} ${styles.badgeTargeted}`}>
                 <img src={asset('Check symbol (3).png')} alt="" className={styles.tiltedBadgeIcon} width="20" height="20" />
                 <span>Targeted Data</span>
               </div>
@@ -298,7 +299,7 @@ export default function ListManagement() {
 
             <div className={styles.performanceGrid}>
               {performanceCards.map((card) => (
-                <article key={card.title} className={styles.performanceCard}>
+                <article data-polish-card key={card.title} className={styles.performanceCard}>
                   {card.icon ? <img src={asset(card.icon)} alt="" className={styles.perfIcon} width="44" height="44" /> : <span className={`${styles.perfIcon} ${styles.refreshIcon}`}><RefreshCw size={24} aria-hidden="true" /></span>}
                   <h3 className={styles.perfTitle}>{card.title}</h3>
                   <p className={styles.perfDescription}>{card.description}</p>
@@ -382,7 +383,7 @@ export default function ListManagement() {
                   Tell us about your product, audience, and campaign requirements.
                   We'll help you build a customer acquisition solution around your goals.
                 </p>
-                <a href="#contact" className={styles.ctaButton}>
+                <a data-cta="brand" href="#contact" className={styles.ctaButton}>
                   <span>Let’s connect</span>
                   <span className={styles.ctaButtonArrow}>
                     <ArrowRight size={15} />

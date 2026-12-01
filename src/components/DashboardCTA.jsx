@@ -12,7 +12,7 @@ export default function DashboardCTA({ contactHref = '#audience', assetFolder = 
   <div className={styles.copy}>
    <h2 id="footer-cta-title">Unlock the Power of<br />Quality Leads</h2>
    <p>Let's discuss how we can help your business reach new heights</p>
-   <a href={contactHref} className={styles.connect}>Let’s connect <span><ArrowRight size={18} /></span></a>
+   <a data-cta="brand" href={contactHref} className={styles.connect}>Let’s connect <span><ArrowRight size={18} /></span></a>
   </div>
   <figure className={styles.artwork} aria-label="Quality traffic, real leads, customer insights, earnings and global opportunities">
    <img className={styles.dashboardImage} src={publicAsset(`/image/${assetFolder}/Frame 1000004766.png`)} alt="Quality traffic, real leads, customer insights, earnings and global opportunities" />

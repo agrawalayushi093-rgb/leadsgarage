@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import '../components/CloudSections.css';
 import { ArrowLeft, ArrowRight, Check, Headphones, Mail, MessageSquare, ShieldCheck, ShoppingBag, ShoppingCart, TrendingUp, Users, Landmark, House, Heart, Gamepad2, Building2, Target, Layers, ScanFace } from 'lucide-react';
 import Footer from './Footer';
+import AutoLoopRail from './AutoLoopRail';
 import { FloatingIcons } from './PartnershipSections';
 import { pageUrl } from '../utils/pageRoutes';
 import { publicAsset } from '../utils/publicAsset';
@@ -18,17 +20,17 @@ export function MediaSlot({ src, alt, children, className = '' }) {
 
 export function PublisherDashboard({ src, compact = false, icons = {} }) {
  const icon = (name, Icon) => icons[name] ? <img src={publicAsset(icons[name])} width="46" height="46" alt=""/> : <Icon/>;
- return <MediaSlot src={src} alt="Publisher campaign overview and performance dashboard" className={`${styles.publisherVisual} ${compact ? styles.compactDashboard : ''}`}>
-  <div className={styles.laptop}>
+ return <MediaSlot alt="Publisher campaign overview and performance dashboard" className={`${styles.publisherVisual} ${src ? styles.providedPublisher : ''} ${compact ? styles.compactDashboard : ''}`}>
+  {src ? <img src={publicAsset(src)} alt="" fetchPriority="high"/> : <div className={styles.laptop}>
    <div className={styles.dashboard}><header><strong>Publisher Overview</strong><small>Jan – Oct</small></header>
     <div className={styles.dashboardStats}>{[['Clicks','105,230'],['Conversions','3,245'],['Revenue','$24,560'],['CPC','$2.35']].map(([label,value]) => <div key={label}><small>{label}</small><strong>{value}</strong><span>↗</span></div>)}</div>
     <div className={styles.chartArea}><div className={styles.bars}><span>Clicks</span><div>{[14,20,19,31,43,46,60,69,83,100].map((height,index) => <i key={index} style={{height:`${height}%`}}/>)}</div><small>Jan　Feb　Mar　Apr　May　Jun　Jul　Aug　Sep　Oct</small></div><div className={styles.donut}><strong>Traffic Source</strong><i/><small>Email · Native · Social</small></div></div>
    </div>
    <div className={styles.laptopBase}/>
-  </div>
+  </div>}
   <span className={`${styles.visualBadge} ${styles.topBadge}`}>{icon('target',Target)}<span><strong>Higher Conversions</strong><small>Turn more traffic into revenue</small></span></span>
-  <span className={`${styles.visualBadge} ${styles.leftBadge}`}>{icon('shield',ShieldCheck)}<span><strong>Trusted Network</strong><small>Work with top brands and grow faster</small></span></span>
-  <span className={`${styles.visualBadge} ${styles.bottomBadge}`}>{icon('insights',Layers)}<span><strong>Actionable Insights</strong><small>Make smarter decisions with real-time data</small></span></span>
+  <span className={`${styles.visualBadge} ${styles.leftBadge}`}>{icon('shield',ShieldCheck)}<span><strong>Trusted Network</strong><small>Work with top brands<br/>and grow faster</small></span></span>
+  <span className={`${styles.visualBadge} ${styles.bottomBadge}`}>{icon('insights',Layers)}<span><strong>Actionable Insights</strong><small>Make smarter decisions<br/>with real-time data</small></span></span>
  </MediaSlot>;
 }
 
@@ -49,10 +51,10 @@ export function StoreIllustration({ src, cart }) {
 }
 
 export function BenefitCloud({ title, items, icons }) {
- return <section className={`${styles.screen} ${styles.cloud}`} aria-labelledby="market-quality-title"><div className={styles.cloudCanvas}>
+ return <section className={`${styles.screen} ${styles.cloud}`} aria-labelledby="market-quality-title"><div data-cloud-stage className={styles.cloudCanvas}>
   <FloatingIcons/>
-  <h2 id="market-quality-title">{title}</h2>
-  <ul>{items.map(([Icon,text],index) => <li key={text} className={styles[`pill${index}`]}><span>{icons?.[index] ? <img src={publicAsset(icons[index])} width="46" height="46" alt=""/> : <Icon size={23}/>}</span>{text}</li>)}</ul>
+  <div data-cloud-copy><h2 id="market-quality-title">{title}</h2></div>
+  <ul data-cloud-tags>{items.map(([Icon,text],index) => <li key={text} className={styles[`pill${index}`]}><span>{icons?.[index] ? <img src={publicAsset(icons[index])} width="46" height="46" alt=""/> : <Icon size={23}/>}</span>{text}</li>)}</ul>
  </div></section>;
 }
 
@@ -67,12 +69,14 @@ const industries = [
  [Building2,'Real Estate','Reach customers exploring properties and real estate services.'],
 ];
 
-export function MarketIndustries({ images = {}, matchInsurance = false }) {
+export function MarketIndustries({ images = {}, matchInsurance = false, autoLoop = false, cardVariant }) {
+ const IndustryRail = autoLoop ? AutoLoopRail : 'div';
  const cards = matchInsurance ? [...industries, [ShieldCheck,'Warranty','Reach customers exploring warranty products and coverage options.'], [Landmark,'Legal','Reach customers exploring legal services and relevant solutions.']] : industries;
  const rail = useRef(null);
  const cancelWheel = useRef(() => {});
  const [edges,setEdges] = useState({start:true,end:false});
  useEffect(() => {
+  if (autoLoop) return;
   const track = rail.current;
   let frame = 0, target = track.scrollLeft;
   const cancel = () => { cancelAnimationFrame(frame); frame = 0; };
@@ -96,7 +100,7 @@ export function MarketIndustries({ images = {}, matchInsurance = false }) {
   track.addEventListener('wheel', onWheel, {passive:false});
   track.addEventListener('pointerdown', cancel);
   return () => { cancel(); track.removeEventListener('wheel', onWheel); track.removeEventListener('pointerdown', cancel); };
- }, []);
+ }, [autoLoop]);
  const move = direction => {
   cancelWheel.current();
   const track = rail.current;
@@ -105,10 +109,10 @@ export function MarketIndustries({ images = {}, matchInsurance = false }) {
  };
  return <section className={`${styles.screen} ${styles.industries} ${matchInsurance ? styles.referenceIndustries : ''}`} aria-labelledby="market-industries-title">
   <header className={styles.center}><h2 id="market-industries-title">Industries We Serve</h2><p className={matchInsurance ? industryStyles.industrySubtitle : undefined}>{matchInsurance ? 'Our solutions support multiple industries, helping businesses reach relevant audiences through quality traffic, lead generation, and targeted customer acquisition.' : 'Built for Your Industry. Designed for Growth.'}</p></header>
-  {!matchInsurance && <nav className={styles.industryControls} aria-label="Industry cards navigation"><button type="button" aria-label="Previous industry" disabled={edges.start} onClick={() => move(-1)}><ArrowLeft size={20}/></button><button type="button" aria-label="Next industry" disabled={edges.end} onClick={() => move(1)}><ArrowRight size={20}/></button></nav>}
-  <div ref={rail} className={matchInsurance ? `${industryStyles.industryGrid} ${styles.referenceRail}` : styles.industryRail} tabIndex={0} data-native-scroll role="region" aria-label="Industries we serve" onScroll={event => { const t=event.currentTarget; setEdges({start:t.scrollLeft<2,end:t.scrollLeft+t.clientWidth>=t.scrollWidth-2}); }}>
-   {cards.map(([Icon,title,copy],index) => matchInsurance ? <article className={industryStyles.industryItem} key={title}><img src={publicAsset(images[title])} width="345" height="240" alt={title} loading="lazy"/><div><h3>{title}</h3><p>{copy}</p></div></article> : <article className={styles.industryCard} key={title}><MediaSlot src={images[title]} alt={title} className={`${styles.industryArt} ${styles[`tone${index%3}`]}`}><Icon size={64} strokeWidth={1.4}/></MediaSlot><div><h3>{title}</h3><p>{copy}</p></div></article>)}
-  </div>
+  {!matchInsurance && !autoLoop && <nav className={styles.industryControls} aria-label="Industry cards navigation"><button type="button" aria-label="Previous industry" disabled={edges.start} onClick={() => move(-1)}><ArrowLeft size={20}/></button><button type="button" aria-label="Next industry" disabled={edges.end} onClick={() => move(1)}><ArrowRight size={20}/></button></nav>}
+  <IndustryRail {...(autoLoop ? {variant:cardVariant} : {})} ref={rail} className={autoLoop ? undefined : matchInsurance ? `${industryStyles.industryGrid} ${styles.referenceRail}` : styles.industryRail} tabIndex={0} data-native-scroll role="region" aria-label="Industries we serve" onScroll={event => { const t=event.currentTarget; setEdges({start:t.scrollLeft<2,end:t.scrollLeft+t.clientWidth>=t.scrollWidth-2}); }}>
+   {cards.map(([Icon,title,copy],index) => matchInsurance ? <article className={industryStyles.industryItem} key={title}><img src={publicAsset(images[title])} width="345" height="240" alt={title} loading={autoLoop ? 'eager' : 'lazy'}/><div><h3>{title}</h3><p>{copy}</p></div></article> : <article className={styles.industryCard} key={title}><MediaSlot src={images[title]} alt={title} className={`${styles.industryArt} ${styles[`tone${index%3}`]}`}><Icon size={64} strokeWidth={1.4}/></MediaSlot><div><h3>{title}</h3><p>{copy}</p></div></article>)}
+  </IndustryRail>
  </section>;
 }
 
@@ -128,7 +132,7 @@ export function GrowthIllustration({ src }) {
 export function MarketFooter({ page, title, children, art, watermark }) {
  return <div className={styles.footerShell} style={watermark ? {'--market-watermark':`url("${publicAsset(watermark)}")`} : undefined}>
   {children}
-  <section className={styles.closing} aria-labelledby="market-cta-title"><div><h2 id="market-cta-title">{title}</h2><p>Tell us about your product, audience, and campaign requirements. We'll help you build a customer acquisition solution around your goals.</p><a className={styles.glowButton} href={contactUrl()}>Let’s connect <span><ArrowRight size={20}/></span></a></div><GrowthIllustration src={art}/></section>
+  <section className={styles.closing} aria-labelledby="market-cta-title"><div><h2 id="market-cta-title">{title}</h2><p>Tell us about your product, audience, and campaign requirements. We'll help you build a customer acquisition solution around your goals.</p><a data-cta="brand" className={styles.glowButton} href={contactUrl()}>Let’s connect <span><ArrowRight size={20}/></span></a></div><GrowthIllustration src={art}/></section>
   <Footer page={page}/>
  </div>;
 }

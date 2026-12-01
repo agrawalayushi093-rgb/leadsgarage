@@ -85,6 +85,7 @@
 .benefitSummary .floatingIcons { left:79%; z-index:-1; }.benefitSummary .floatingIcons img { width:clamp(85px,10vw,190px); }.benefitSummary .floatingIcons img:nth-child(1) { left:0; top:10%; bottom:auto; }.benefitSummary .floatingIcons img:nth-child(2) { left:55%; right:auto; top:28%; }.benefitSummary .floatingIcons img:nth-child(3) { left:0; top:53%; }.benefitSummary .floatingIcons img:nth-child(4) { right:-30%; bottom:8%; }
 .industries { margin-block:clamp(80px,8vw,150px); }
 .industryGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:30px; }
+.autoIndustryRail { width:100%; max-width:none; }
 .industryCard { overflow:hidden; border:1px solid #e1e8f5; border-radius:30px; background:#fff; }
 .industryCard > img { display:block; width:100%; height:auto; aspect-ratio:540/237; object-fit:cover; }
 .industryCard > div { padding:30px; }.industryCard h3 { display:flex; align-items:center; gap:15px; font-size:clamp(22px,1.65vw,32px); }.industryCard h3 svg { color:#2562ff; flex-shrink:0; }.industryCard p { margin-top:22px; }
@@ -617,6 +618,39 @@
  left:3%;
  bottom:0;
  opacity:.58;
+}
+
+/* Buyer benefits reference; keep the later summary and other pages independent. */
+:global(#buyers-main) .benefitCloud [data-cloud-stage] {
+ --cloud-icon:clamp(64px,6vw,98px);
+ width:min(100%,1320px) !important;
+ min-height:clamp(340px,27vw,450px) !important;
+ margin-inline:auto;
+}
+:global(#buyers-main) .benefitCloud [data-cloud-tags] > li {
+ font-weight:500;
+ padding:10px 14px !important;
+ gap:9px !important;
+}
+:global(#buyers-main) .benefitCloud [data-cloud-tags] > li > span { width:28px !important; height:28px !important; }
+:global(#buyers-main) .benefitCloud [data-cloud-tags] > li:nth-child(1) { transform:rotate(7deg) !important; }
+:global(#buyers-main) .benefitCloud [data-cloud-tags] > li:nth-child(2) { transform:rotate(-5deg) !important; }
+:global(#buyers-main) .benefitCloud [data-cloud-tags] > li:nth-child(3) { transform:rotate(-3deg) !important; }
+:global(#buyers-main) .benefitCloud [data-cloud-tags] > li:nth-child(4) { transform:rotate(2deg) !important; }
+:global(#buyers-main) .benefitCloud [data-cloud-tags] > li:nth-child(5) { transform:rotate(-7deg) !important; }
+:global(#buyers-main) .benefitCloud [data-cloud-tags] > li:nth-child(6) { transform:rotate(7deg) !important; }
+:global(#buyers-main) .benefitCloud [data-cloud-icons] img:nth-child(1) { top:auto !important; bottom:0 !important; }
+:global(#buyers-main) .benefitCloud [data-cloud-icons] img:nth-child(3) { top:0 !important; bottom:auto !important; }
+@media(prefers-reduced-motion:no-preference) {
+ :global(#buyers-main) .benefitCloud [data-cloud-tags] > li,
+ :global(#buyers-main) .benefitCloud [data-cloud-icons] img { animation:buyerCloudFloat 5.5s ease-in-out infinite !important; }
+ :global(#buyers-main) .benefitCloud [data-cloud-tags] > li:nth-child(2n),
+ :global(#buyers-main) .benefitCloud [data-cloud-icons] img:nth-child(2n) { animation-delay:-2.2s !important; animation-duration:6.4s !important; }
+ :global(#buyers-main) .benefitCloud [data-cloud-tags] > li:nth-child(3n) { animation-delay:-3.6s !important; animation-duration:5.9s !important; }
+}
+@keyframes buyerCloudFloat { 0%,100% { translate:0 0; } 50% { translate:0 -10px; } }
+@media(max-width:767px) {
+ :global(#buyers-main) .benefitCloud [data-cloud-stage] { --cloud-icon:62px; min-height:0 !important; }
 }
 
 .mobileProcessControls { display:none; }

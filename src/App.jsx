@@ -1,4 +1,6 @@
 import './pages/ReferencePages.css';
+import './WebsitePolish.css';
+import useSitePolish from './hooks/useSitePolish';
 import React, { useEffect, useState } from 'react';
 import Preloader from './components/Preloader';
 import { hasSeenIntro } from './utils/introSession';
@@ -20,12 +22,13 @@ import ContactUs from './pages/ContactUs';
 import Career from './pages/Career';
 import Publisher from './pages/Publisher';
 import ECommerce from './pages/ECommerce';
+import PartnerApplication from './pages/PartnerApplication';
 import InnerPageScreens from './pages/InnerPageScreens';
 import Navbar from './components/Navbar';
 import { pageRoutes, pageUrl } from './utils/pageRoutes';
 import { MotionConfig } from 'framer-motion';
 
-const pages = { publisher: Publisher, eCommerce: ECommerce, career: Career, contact: ContactUs, crmConsultation: CRMConsultation, emailSms: EmailSms, home: Home, buyers: Buyers, advertisers: Advertisers, inboundCalls: InboundCallSolutions, affiliateMarketing: AffiliateMarketing, listManagement: ListManagement, webDevelopment: WebDevelopment, socialMediaMarketing: SocialMediaMarketing, insurance: InsuranceSolutions, homeServices: HomeServices, finance: FinanceSolutions, healthAndBeauty: HealthAndBeauty, about: AboutUs };
+const pages = { partnerApplication: PartnerApplication, publisher: Publisher, eCommerce: ECommerce, career: Career, contact: ContactUs, crmConsultation: CRMConsultation, emailSms: EmailSms, home: Home, buyers: Buyers, advertisers: Advertisers, inboundCalls: InboundCallSolutions, affiliateMarketing: AffiliateMarketing, listManagement: ListManagement, webDevelopment: WebDevelopment, socialMediaMarketing: SocialMediaMarketing, insurance: InsuranceSolutions, homeServices: HomeServices, finance: FinanceSolutions, healthAndBeauty: HealthAndBeauty, about: AboutUs };
 
 export default function App() {
   const [introComplete, setIntroComplete] = useState(hasSeenIntro);
@@ -51,6 +54,7 @@ export default function App() {
   };
   const page = legacyBuyers ? 'buyers' : aliases[path] || Object.keys(pageRoutes).find(key => (pageUrl(key).replace(/\/+$/, '') || '/') === path);
   const Page = pages[page];
+  useSitePolish(page || 'home', introComplete);
 
   useEffect(() => {
     if (!page) return;

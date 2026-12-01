@@ -46,7 +46,7 @@ export default function Buyers() {
           <span className={styles.eyebrow}>BUYERS</span>
           <h1 id="buyers-title">Quality Leads. Built<br className={styles.desktopBreak} /> for <span><TypingHighlight>Your Business.</TypingHighlight></span></h1>
           <p>Connect with customers who are actively looking for the products and services you offer.</p>
-          <div className={heroStyles.actions}><a className={heroStyles.primaryButton} href="#contact">Let’s Grow Together</a><a className={heroStyles.secondaryButton} href="#contact">Get Expert Guidance</a></div>
+          <div className={heroStyles.actions}><a data-cta="primary" className={heroStyles.primaryButton} href="#contact">Let’s Grow Together</a><a data-cta="secondary" className={heroStyles.secondaryButton} href="#contact">Get Expert Guidance</a></div>
         </div>
         <div data-hero-art className={heroStyles.dashboardArt}>
           <img src={publicAsset('/image/Buyers/image 148.png')} alt="Buyers dashboard showing targeting, acquisition performance and quality-focused leads" width="901" height="817" fetchPriority="high" />
@@ -60,7 +60,7 @@ export default function Buyers() {
         <ul>{['Quality-Focused Leads', 'Targeted Geography', 'Custom Qualification Criteria', 'Fresh Lead Delivery', 'Quality Monitoring', 'Transparent Communication'].map(benefit => <li key={benefit}><span className={styles.assetPill}><img src={publicAsset(asset('Check symbol'))} alt="" width="50" height="50" /></span>{benefit}</li>)}</ul>
         <FloatingIcons assetFolder="Buyers" />
       </section>
-      <IndustriesSection title="Industries We Support" items={industries} folder="Buyers" />
+      <IndustriesSection title="Industries We Support" items={industries} folder="Buyers" autoLoop />
     </main>
     <SiteFooter page="buyers" assetFolder="Buyers" />
   </div>;

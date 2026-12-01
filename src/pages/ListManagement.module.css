@@ -57,6 +57,58 @@
 .tileMail { top:0; right:34%; }
 .tileLock { bottom:0; left:37%; }
 .tileBell { bottom:0; right:37%; }
+/* Keep each label in its Figma corner while its vertical motion runs independently. */
+.requirementsStage[data-cloud-stage] {
+ --cloud-icon:clamp(64px,6vw,98px);
+ width:min(100%,1320px) !important;
+ min-height:clamp(340px,27vw,450px) !important;
+ margin-inline:auto;
+}
+.requirementsStage[data-cloud-stage] .tiltedBadge[data-cloud-tag] {
+ width:fit-content !important;
+ max-width:26% !important;
+ padding:10px 14px !important;
+ gap:9px !important;
+ font-weight:500;
+}
+.requirementsStage[data-cloud-stage] .badgeScalable[data-cloud-tag] { inset:20% auto auto 0 !important; transform:rotate(3deg) !important; }
+.requirementsStage[data-cloud-stage] .badgeSegmented[data-cloud-tag] { inset:auto auto 20% 2% !important; transform:rotate(-5deg) !important; }
+.requirementsStage[data-cloud-stage] .badgeGeo[data-cloud-tag] { inset:20% 0 auto auto !important; transform:rotate(-3deg) !important; }
+.requirementsStage[data-cloud-stage] .badgeTargeted[data-cloud-tag] { inset:auto 2% 20% auto !important; transform:rotate(7deg) !important; }
+.requirementsStage[data-cloud-stage] .tileLock[data-cloud-icon] { inset:auto auto 0 31% !important; }
+.requirementsStage[data-cloud-stage] .tilePlane[data-cloud-icon] { inset:0 auto auto 31% !important; }
+.requirementsStage[data-cloud-stage] .tileMail[data-cloud-icon] { inset:0 31% auto auto !important; }
+.requirementsStage[data-cloud-stage] .tileBell[data-cloud-icon] { inset:auto 31% 0 auto !important; }
+@media(prefers-reduced-motion:no-preference) {
+ .requirementsStage[data-cloud-stage] .tiltedBadge[data-cloud-tag],
+ .requirementsStage[data-cloud-stage] .tile3d[data-cloud-icon] { animation:requirementsFloat 5.5s ease-in-out infinite !important; }
+ .requirementsStage[data-cloud-stage] .badgeGeo[data-cloud-tag],
+ .requirementsStage[data-cloud-stage] .tileMail[data-cloud-icon] { animation-delay:-2.2s !important; animation-duration:6.4s !important; }
+ .requirementsStage[data-cloud-stage] .badgeSegmented[data-cloud-tag],
+ .requirementsStage[data-cloud-stage] .tileLock[data-cloud-icon] { animation-delay:-3.6s !important; animation-duration:5.9s !important; }
+ .requirementsStage[data-cloud-stage] .badgeTargeted[data-cloud-tag],
+ .requirementsStage[data-cloud-stage] .tileBell[data-cloud-icon] { animation-delay:-1.4s !important; animation-duration:6.7s !important; }
+}
+@keyframes requirementsFloat { 0%,100% { translate:0 0; } 50% { translate:0 -10px; } }
+@media(min-width:768px) and (max-width:1100px) {
+ .requirementsStage[data-cloud-stage] { min-height:440px !important; }
+ .requirementsStage[data-cloud-stage] .badgeScalable[data-cloud-tag],
+ .requirementsStage[data-cloud-stage] .badgeGeo[data-cloud-tag] { top:12% !important; }
+ .requirementsStage[data-cloud-stage] .badgeSegmented[data-cloud-tag],
+ .requirementsStage[data-cloud-stage] .badgeTargeted[data-cloud-tag] { bottom:12% !important; }
+}
+@media(max-width:767px) {
+ .requirementsStage[data-cloud-stage] { --cloud-icon:62px; min-height:0 !important; }
+ .requirementsStage[data-cloud-stage] .tiltedBadge[data-cloud-tag] { inset:auto !important; width:calc(50% - 6px) !important; max-width:none !important; }
+ .requirementsStage[data-cloud-stage] .badgeScalable[data-cloud-tag] { order:1; }
+ .requirementsStage[data-cloud-stage] .badgeGeo[data-cloud-tag] { order:2; }
+ .requirementsStage[data-cloud-stage] .badgeSegmented[data-cloud-tag] { order:3; }
+ .requirementsStage[data-cloud-stage] .badgeTargeted[data-cloud-tag] { order:4; }
+ .requirementsStage[data-cloud-stage] .tileLock[data-cloud-icon] { inset:auto auto 0 18% !important; }
+ .requirementsStage[data-cloud-stage] .tilePlane[data-cloud-icon] { inset:0 auto auto 18% !important; }
+ .requirementsStage[data-cloud-stage] .tileMail[data-cloud-icon] { inset:0 18% auto auto !important; }
+ .requirementsStage[data-cloud-stage] .tileBell[data-cloud-icon] { inset:auto 18% 0 auto !important; }
+}
 .tile3d { --float-distance:10px; animation:audienceFloat 5.5s ease-in-out infinite; }
 .tileMail { animation-duration:6.2s; animation-delay:-1.8s; }
 .tileLock { animation-duration:5.8s; animation-delay:-3.1s; }

@@ -1,9 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { ArrowRight, MessageCircle, TrendingUp, Check } from 'lucide-react';
+import '../components/CloudSections.css';
+import { ArrowRight, MessageCircle, TrendingUp, Check, UserRoundCheck } from 'lucide-react';
 import Footer from './Footer';
 import TypingHighlight from './TypingHighlight';
 import usePageScroll from '../hooks/usePageScroll';
 import useHorizontalWheel from '../hooks/useHorizontalWheel';
+import AutoLoopRail from './AutoLoopRail';
 import { publicAsset } from '../utils/publicAsset';
 
 import styles from '../pages/IndustryPage.module.css';
@@ -160,7 +162,9 @@ export default function IndustryPageTemplate({
 }) {
   usePageScroll();
   const industryTrack = useRef(null);
-  useHorizontalWheel(industryTrack);
+  const autoIndustryLoop = ['insurance','finance','healthAndBeauty'].includes(page);
+  const IndustryRail = autoIndustryLoop ? AutoLoopRail : 'div';
+  useHorizontalWheel(industryTrack, {enabled:!autoIndustryLoop});
 
   useEffect(() => {
     const previous = document.title;
@@ -220,10 +224,10 @@ export default function IndustryPageTemplate({
             </h1>
             <p>{subtitle}</p>
             <div className={styles.actions}>
-              <a href="#contact" className={styles.primary}>
+              <a data-cta="primary" href="#contact" className={styles.primary}>
                 {primaryButtonText}
               </a>
-              <a href="#contact" className={styles.secondary}>
+              <a data-cta="secondary" href="#contact" className={styles.secondary}>
                 {secondaryButtonText}
               </a>
             </div>
@@ -324,22 +328,22 @@ export default function IndustryPageTemplate({
         )}
 
         {/* Section 4: Solutions Cloud */}
-        <section className={`${styles.container} ${styles.cloudSection}`} aria-labelledby={`${page}-cloud-title`}>
-          <div className={styles.cloudCopy}>
-            <h2 id={`${page}-cloud-title`}>{page === 'finance' ? <>Quality Data.<br /><strong>Better Opportunities.</strong></> : page === 'homeServices' ? <>Home Services<br />Solutions</> : page === 'insurance' ? <>Performance<br /><strong>Marketing Solutions</strong></> : <><strong>Performance</strong> That<br /><strong>Starts With Quality</strong></>}</h2>
+        <section data-cloud-stage className={`${styles.container} ${styles.cloudSection}`} aria-labelledby={`${page}-cloud-title`}>
+          <div data-cloud-copy className={styles.cloudCopy}>
+            <h2 id={`${page}-cloud-title`}>{page === 'finance' ? <>Quality Data.<br /><strong>Better Opportunities.</strong></> : page === 'homeServices' ? <><strong>Home Services</strong><br />Solutions</> : page === 'insurance' ? <>Performance<br /><strong>Marketing Solutions</strong></> : <><strong>Performance</strong> That<br /><strong>Starts With Quality</strong></>}</h2>
             {cloudSubtitle && <p>{cloudSubtitle}</p>}
           </div>
-          <ul className={styles.cloudPills}>
+          <ul data-cloud-tags className={styles.cloudPills}>
             {cloudPills.map((pill, index) => (
               <li key={index}>
                 <span>
-                  {page === 'insurance' ? <img src={publicAsset(`/image/Insurance/${['Check symbol.png', 'Check symbol (1).png', 'Check symbol (2).png', 'Check symbol (3).png'][index]}`)} alt="" /> : <Check size={18} strokeWidth={2.5} />}
+                  {page === 'insurance' ? <img src={publicAsset(`/image/Insurance/${['Check symbol.png', 'Check symbol (2).png', 'Check symbol (1).png', 'Check symbol (3).png'][index]}`)} alt="" /> : page === 'finance' ? (index === 0 ? <UserRoundCheck size={18} strokeWidth={1.8} /> : <img src={publicAsset(`/image/Finance/${[null, 'Check symbol (2).png', 'Check symbol (1).png', 'Check symbol.png'][index]}`)} alt="" />) : page === 'healthAndBeauty' ? <img src={publicAsset(`/image/Health & Beauty/${['Check symbol (3).png', 'Check symbol (2).png', 'Check symbol (1).png', 'Check symbol.png'][index]}`)} alt="" /> : <Check size={18} strokeWidth={2.5} />}
                 </span>
                 {page === 'homeServices' ? <div><strong>{pill.split(' ')[0]}</strong><small>{pill.split(' ').slice(1).join(' ')}</small></div> : pill}
               </li>
             ))}
           </ul>
-          <div className={styles.floatingCloudIcons} aria-hidden="true">
+          <div data-cloud-icons className={styles.floatingCloudIcons} aria-hidden="true">
             {['Group 40198.png', 'Group 40195.png', 'Group 40197.png', 'Group 40196.png'].map(file => (
               <img
                 key={file}
@@ -418,7 +422,7 @@ export default function IndustryPageTemplate({
             <p className={styles.industrySubtitle}>
               Our solutions support multiple industries, helping businesses reach relevant audiences through quality traffic, lead generation, and targeted customer acquisition.
             </p>
-            <div ref={industryTrack} id={`${page}-industry-track`} className={styles.industryGrid} tabIndex={0} role="region" aria-label="Industry cards" data-native-scroll>
+            <IndustryRail ref={industryTrack} id={`${page}-industry-track`} className={autoIndustryLoop ? undefined : styles.industryGrid} tabIndex={0} role="region" aria-label="Industry cards" data-native-scroll>
               {industryCards.map(item => (
                 <article className={styles.industryItem} key={item.title}>
                   <img src={publicAsset(item.image)} width="345" height="240" alt={item.title} loading="lazy" />
@@ -428,7 +432,7 @@ export default function IndustryPageTemplate({
                   </div>
                 </article>
               ))}
-            </div>
+            </IndustryRail>
           </section>
         )}
       </main>
@@ -439,7 +443,7 @@ export default function IndustryPageTemplate({
           <div>
             <h2 id={`${page}-cta-title`}>{ctaTitle}</h2>
             {page !== 'homeServices' && <p className={styles.ctaDescription}>Tell us about your campaign, audience, and requirements. We'll help you build a customer acquisition solution around your goals.</p>}
-            <a className={styles.connectButton} href="#contact">
+            <a data-cta="brand" className={styles.connectButton} href="#contact">
               Let's connect <span><ArrowRight size={20} /></span>
             </a>
           </div>

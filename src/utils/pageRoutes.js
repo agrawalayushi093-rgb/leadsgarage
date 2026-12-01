@@ -1,6 +1,7 @@
 // Add new pages here and register their components in App.jsx.
 export const pageRoutes = {
   home: '',
+  partnerApplication: 'partner-application',
   buyers: 'partnerships/buyers',
   advertisers: 'partnerships/advertisers',
   inboundCalls: 'solutions/ppc',
@@ -26,6 +27,7 @@ export function pageUrl(page) {
 }
 
 export function navigationUrl(href, page) {
+  if (page === 'partnerApplication' && href.startsWith('#')) return `${pageUrl('home')}${href}`;
   if (href === '/contact-us' || href === '/contact') return pageUrl('contact');
   if (href === '/career') return pageUrl('career');
   if (href === '/publisher' || href === '/publishers') return pageUrl('publisher');

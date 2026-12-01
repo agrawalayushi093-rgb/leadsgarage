@@ -263,7 +263,7 @@ export default function Hero({ enabled = true }) {
         </div>
 
         <div className={styles.cta}>
-          <a href="#services" className={styles.start}>Get Started</a>
+          <a data-cta="dark" href="#services" className={styles.start}>Get Started</a>
           <a href="#services" className={styles.explore}>
             Explore <ArrowRight aria-hidden="true" />
           </a>

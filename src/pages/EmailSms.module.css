@@ -14,6 +14,25 @@
 .explanations { position:relative; isolation:isolate; background:none; }
 .explanations::before { content:''; position:absolute; z-index:-1; left:0; right:0; top:65%; aspect-ratio:1834 / 576; transform:translateY(-65%); pointer-events:none; background:url('/image/Email & SMS/Group 40228.png') center / 100% 100% no-repeat; -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 62%,transparent 100%); mask-image:linear-gradient(to bottom,#000 0%,#000 62%,transparent 100%); }
 .definitionArt { display:block; width:110%; max-width:none; margin-left:-5%; height:auto; object-fit:contain; }
+.explanations::before { content:none; }
+.definitionFrame { position:relative; isolation:isolate; width:84%; max-width:1500px; margin:auto; }
+.definitionFrame::before { content:''; position:absolute; z-index:-1; inset:0 calc((100% - 100vw) / 2); pointer-events:none; background:url('/image/Email & SMS/Group 40228.png') center bottom / 100% auto no-repeat; -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 24%,#000 64%,transparent 100%); mask-image:linear-gradient(to bottom,transparent 0%,#000 24%,#000 64%,transparent 100%); }
+.definitionSlide { box-sizing:border-box; position:relative; padding:48px 0; min-height:0; }
+.page .definitionSlide h2 { font-size:clamp(28px,min(3.2vw,5.4dvh),52px); line-height:1.23; font-weight:750; }
+.page .definitionSlide p { font-size:clamp(14px,min(1.15vw,2.15dvh),19px); color:#626c82; line-height:1.7; margin-top:20px; }
+.explanations[data-definition-pinned] { height:calc(var(--definition-height) + var(--definition-distance)); }
+[data-definition-pinned] .definitionFrame { position:sticky; top:var(--definition-top); height:var(--definition-height); }
+[data-definition-pinned] .definitionSlide { position:absolute; inset:0; height:100%; padding-block:24px; min-height:0; }
+[data-definition-pinned] .definitionSlide[aria-hidden="true"] { pointer-events:none; }
+[data-definition-pinned] .definitionArt { max-height:calc(var(--definition-height) - 48px); }
+@media(max-width:650px) {
+ .definitionFrame { width:88%; }
+ .definitionSlide { grid-template-columns:1fr; gap:24px; padding-block:32px; }
+ [data-definition-pinned] .definitionSlide { grid-template-rows:auto auto; align-content:center; align-items:center; padding-block:16px; }
+ [data-definition-pinned] .definitionArt { width:100%; margin:0; max-height:min(28dvh,260px); }
+ .page .definitionSlide h2 { font-size:28px; }
+ .page .definitionSlide p { font-size:15px; line-height:1.65; margin-top:16px; }
+}
 .useCases { display:flex; flex-direction:column; justify-content:center; }
 .page .useCases > h2 { text-align:center; margin-bottom:32px; }
 .cards { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:18px; }

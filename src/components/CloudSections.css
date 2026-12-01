@@ -1,0 +1,166 @@
+/* Only the inner-page solutions clouds opt into this shared layout. */
+[data-cloud-stage] {
+  --cloud-title: clamp(28px, 2.7vw, 46px);
+  --cloud-label: clamp(13px, 1.1vw, 18px);
+  --cloud-icon: clamp(64px, 6.5vw, 112px);
+  position: relative !important;
+  display: block !important;
+  height: auto !important;
+  min-height: clamp(380px, 32vw, 500px) !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+[data-cloud-stage] [data-cloud-copy] {
+  position: absolute !important;
+  inset: 50% auto auto 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 44% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  text-align: center !important;
+  z-index: 1;
+}
+[data-cloud-stage] [data-cloud-copy] h2,
+[data-cloud-stage] h2[data-cloud-copy] {
+  font-size: var(--cloud-title) !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.025em !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+[data-cloud-stage] [data-cloud-copy] p {
+  font-size: clamp(14px, 1.05vw, 18px) !important;
+  line-height: 1.6 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 16px 0 0 !important;
+}
+[data-cloud-stage] [data-cloud-tags] {
+  position: absolute !important;
+  inset: 16% 0 !important;
+  display: grid !important;
+  grid-template-columns: 26% 26% !important;
+  justify-content: space-between !important;
+  align-content: space-around !important;
+  align-items: center !important;
+  gap: 28px 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  list-style: none;
+}
+[data-cloud-stage] [data-cloud-tags] > li,
+[data-cloud-stage] > [data-cloud-tag] {
+  font-size: var(--cloud-label) !important;
+  line-height: 1.4 !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  min-width: 0;
+  white-space: normal !important;
+  padding: 12px 16px !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  transform: rotate(-4deg) !important;
+  animation: none !important;
+}
+[data-cloud-stage] [data-cloud-tags] > li {
+  position: static !important;
+  justify-self: start;
+}
+[data-cloud-stage] [data-cloud-tags] > li:nth-child(even) { justify-self: end; transform: rotate(4deg) !important; }
+[data-cloud-stage] [data-cloud-tags] > li > span,
+[data-cloud-stage] > [data-cloud-tag] > img {
+  width: 30px !important;
+  height: 30px !important;
+  flex-shrink: 0;
+}
+[data-cloud-stage] [data-cloud-tags] > li > span img { width: 100%; height: 100%; object-fit: contain; }
+[data-cloud-stage] > [data-cloud-tag] {
+  position: absolute !important;
+  width: 24% !important;
+  max-width: 24% !important;
+  inset: 20% auto auto 0 !important;
+}
+[data-cloud-stage] > [data-cloud-tag]:nth-of-type(even) { inset: 20% 0 auto auto !important; }
+[data-cloud-stage] > [data-cloud-tag]:nth-last-of-type(-n+2) { top: auto !important; bottom: 20% !important; }
+[data-cloud-stage] > [data-cloud-tag] strong { font-size: clamp(24px, 2.3vw, 38px) !important; line-height: 1.15 !important; }
+[data-cloud-stage] > [data-cloud-tag] small { font-size: var(--cloud-label) !important; }
+[data-cloud-stage] [data-cloud-icons] {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none;
+}
+[data-cloud-stage] [data-cloud-icons] img,
+[data-cloud-stage] > [data-cloud-icon] {
+  position: absolute !important;
+  width: var(--cloud-icon) !important;
+  height: auto !important;
+  max-width: none !important;
+  inset: 0 auto auto 31% !important;
+  transform: none !important;
+  animation: none !important;
+}
+[data-cloud-stage] [data-cloud-icons] img:nth-child(even),
+[data-cloud-stage] > [data-cloud-icon]:nth-of-type(even) { left: auto !important; right: 31% !important; }
+[data-cloud-stage] [data-cloud-icons] img:nth-child(n+3),
+[data-cloud-stage] > [data-cloud-icon]:nth-of-type(n+3) { top: auto !important; bottom: 0 !important; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-cloud-stage] [data-cloud-tags] > li,
+  [data-cloud-stage] > [data-cloud-tag],
+  [data-cloud-stage] [data-cloud-icons] img,
+  [data-cloud-stage] > [data-cloud-icon] { animation: cloudGentleFloat 6s ease-in-out infinite !important; }
+  [data-cloud-stage] [data-cloud-tags] > li:nth-child(even),
+  [data-cloud-stage] > [data-cloud-tag]:nth-of-type(even),
+  [data-cloud-stage] [data-cloud-icons] img:nth-child(even),
+  [data-cloud-stage] > [data-cloud-icon]:nth-of-type(even) { animation-delay: -3s !important; animation-duration: 6.8s !important; }
+}
+@keyframes cloudGentleFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@media (max-width: 767px) {
+  [data-cloud-stage] {
+    --cloud-title: clamp(27px, 7.2vw, 34px);
+    --cloud-label: 14px;
+    --cloud-icon: 62px;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 20px 12px !important;
+    min-height: 0 !important;
+    padding: 78px 0 !important;
+  }
+  [data-cloud-stage] [data-cloud-copy] {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    order: 0;
+  }
+  [data-cloud-stage] [data-cloud-tags] {
+    position: relative !important;
+    inset: auto !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px 12px !important;
+    order: 1;
+  }
+  [data-cloud-stage] [data-cloud-tags] > li { justify-self: stretch !important; width: auto !important; padding: 12px !important; }
+  [data-cloud-stage] > [data-cloud-tag] {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    width: calc(50% - 6px) !important;
+    max-width: none !important;
+    order: 1;
+    box-sizing: border-box;
+  }
+  [data-cloud-stage] > [data-cloud-tag]:nth-of-type(even),
+  [data-cloud-stage] > [data-cloud-tag]:nth-last-of-type(-n+2) { inset: auto !important; }
+  [data-cloud-stage] [data-cloud-icons] img,
+  [data-cloud-stage] > [data-cloud-icon] { left: 18% !important; }
+  [data-cloud-stage] [data-cloud-icons] img:nth-child(even),
+  [data-cloud-stage] > [data-cloud-icon]:nth-of-type(even) { left: auto !important; right: 18% !important; }
+}

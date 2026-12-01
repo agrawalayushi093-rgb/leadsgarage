@@ -1,6 +1,6 @@
 import TypingHighlight from '../components/TypingHighlight';
 import heroStyles from './AffiliateHero.module.css';
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import usePageScroll from '../hooks/usePageScroll';
 import { ArrowLeft, ArrowRight, ChartNoAxesCombined, Expand, Gauge, Handshake, Headphones, Link, Mail, MessageSquare, PhoneCall, ShieldCheck, SlidersHorizontal, Target, UsersRound, Zap } from 'lucide-react';
 import { RequirementsSection } from '../components/PartnershipSections';
@@ -43,16 +43,76 @@ const channelIcons = ['Channel symbol.png', ...Array.from({ length: 5 }, (_, i) 
 const reasonIcons = ['shield-check.png', 'target.png', 'gauge.png', 'chart-line.png', 'expand.png', 'users.png'];
 
 function ChannelShowcase() {
-  return <section className={`${shared.container} ${styles.channels}`} aria-labelledby="channels-title">
+  const sectionRef = useRef(null), frameRef = useRef(null), viewportRef = useRef(null), trackRef = useRef(null);
+  useLayoutEffect(() => {
+    const section = sectionRef.current, frame = frameRef.current, viewport = viewportRef.current, track = trackRef.current;
+    const desktop = matchMedia('(min-width:768px) and (min-height:600px)');
+    const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+    let metrics = null, paintId = 0, layoutId = 0, disposed = false;
+    const paint = () => {
+      paintId = 0;
+      if (!metrics) return;
+      const offset = Math.max(0, Math.min(metrics.distance, scrollY - metrics.start));
+      track.style.transform = 'translate3d(0,' + -offset + 'px,0)';
+    };
+    const reset = () => {
+      metrics = null;
+      section.removeAttribute('data-channels-pinned');
+      ['--channels-pin-top','--channels-pin-height','--channels-distance','--channels-window'].forEach(name => section.style.removeProperty(name));
+      track.style.removeProperty('transform');
+      viewport.scrollTop = 0;
+    };
+    const layout = () => {
+      layoutId = 0;
+      if (disposed) return;
+      reset();
+      if (!desktop.matches || reduced.matches) return;
+      const top = Math.ceil(document.querySelector('.site-header-spacer')?.getBoundingClientRect().height || 80) + 12;
+      const height = innerHeight - top - 20;
+      const tallest = Math.max(...[...track.children].map(card => card.offsetHeight));
+      if (height < tallest + 40 || frame.firstElementChild.offsetHeight > height - 40) return;
+      const cardHeights = [...track.children].map(card => card.offsetHeight);
+      const gap = parseFloat(getComputedStyle(track).gap) || 16;
+      const pairHeight = Math.max(...cardHeights.slice(1).map((h, i) => h + cardHeights[i] + gap));
+      const windowHeight = Math.min(height - 40, Math.max(tallest + 16, Math.min(560, pairHeight)));
+      section.style.setProperty('--channels-pin-top', top + 'px');
+      section.style.setProperty('--channels-pin-height', height + 'px');
+      section.style.setProperty('--channels-window', windowHeight + 'px');
+      const distance = Math.max(0, track.scrollHeight - windowHeight);
+      section.style.setProperty('--channels-distance', distance + 'px');
+      section.setAttribute('data-channels-pinned', '');
+      metrics = {start:scrollY + section.getBoundingClientRect().top - top, distance};
+      paint();
+    };
+    const requestLayout = () => { if (!disposed && !layoutId) layoutId = requestAnimationFrame(layout); };
+    const scroll = () => { if (metrics && !paintId) paintId = requestAnimationFrame(paint); };
+    const observer = new ResizeObserver(requestLayout);
+    observer.observe(track); observer.observe(frame.firstElementChild);
+    const nav = document.querySelector('.site-header-spacer'); if (nav) observer.observe(nav);
+    window.addEventListener('scroll', scroll, {passive:true});
+    window.addEventListener('resize', requestLayout);
+    reduced.addEventListener('change', requestLayout);
+    desktop.addEventListener('change', requestLayout);
+    document.fonts?.ready.then(requestLayout);
+    layout();
+    return () => {
+      disposed = true; reset(); observer.disconnect(); cancelAnimationFrame(paintId); cancelAnimationFrame(layoutId);
+      window.removeEventListener('scroll', scroll); window.removeEventListener('resize', requestLayout);
+      reduced.removeEventListener('change', requestLayout); desktop.removeEventListener('change', requestLayout);
+    };
+  }, []);
+  return <section ref={sectionRef} data-native-page-scroll className={`${shared.container} ${styles.channels}`} aria-labelledby="channels-title">
+   <div ref={frameRef} className={styles.channelFrame}>
     <div className={styles.channelCopy}>
       <h2 id="channels-title">Multiple Channels.<br />One Performance Goal.</h2>
       <p>Different audiences respond to different channels. Leadsgarage brings multiple performance channels together so you can reach the right audience, generate quality actions, and scale what works.</p>
     </div>
-    <div className={styles.channelViewport} data-native-scroll tabIndex={0} role="region" aria-label="Performance channels, scroll to explore all six">
-      <div className={styles.channelTrack}>{channels.map(([, title, description], index) => <article key={title} className={`${styles.channelCard} ${styles[`channel${index}`]}`}>
+    <div ref={viewportRef} className={styles.channelViewport} role="group" aria-label="Six performance marketing channels">
+      <div ref={trackRef} className={styles.channelTrack}>{channels.map(([, title, description], index) => <article key={title} className={`${styles.channelCard} ${styles[`channel${index}`]}`}>
         <img className={styles.channelIcon} src={affiliateIcon(channelIcons[index])} width="72" height="72" alt="" /><h3>{title}</h3><p>{description}</p>
       </article>)}</div>
     </div>
+   </div>
   </section>;
 }
 
@@ -71,7 +131,7 @@ export default function AffiliateMarketing() {
           <span className={shared.eyebrow}>Affiliate Marketing</span>
           <h1 id="affiliate-marketing-title">Performance<br />Partnerships.<br /><span><TypingHighlight>Meaningful Results.</TypingHighlight></span></h1>
           <p>Connect with customers who are actively looking for the products and services you offer.</p>
-          <div className={heroStyles.actions}><a className={heroStyles.primaryButton} href="#contact">Let’s Grow Together</a><a className={heroStyles.secondaryButton} href="#contact">Get Expert Guidance</a></div>
+          <div className={heroStyles.actions}><a data-cta="primary" className={heroStyles.primaryButton} href="#contact">Let’s Grow Together</a><a data-cta="secondary" className={heroStyles.secondaryButton} href="#contact">Get Expert Guidance</a></div>
         </div>
         <div data-hero-art className={`${styles.affiliateHeroArt} ${heroStyles.visual}`}>
           <img className={heroStyles.team} src={affiliateIcon('Group 40229.png')} width="642" height="474" alt="Performance marketing partners collaborating to grow customer acquisition." fetchPriority="high" />

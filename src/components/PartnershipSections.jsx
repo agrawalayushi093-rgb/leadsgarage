@@ -1,14 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import '../components/CloudSections.css';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import Footer from './Footer';
 import useHorizontalWheel from '../hooks/useHorizontalWheel';
+import AutoLoopRail from './AutoLoopRail';
 import { publicAsset } from '../utils/publicAsset';
 import styles from './PartnershipPage.module.css';
 
 const floatingIcons = ['Group 40197.png', 'Group 40195.png', 'Group 40198.png', 'Group 40196.png'];
 
 export function FloatingIcons({ className = '', assetFolder = 'Home' }) {
-  return <div className={`${styles.floatingIcons} ${className}`} aria-hidden="true">
+  return <div data-cloud-icons className={`${styles.floatingIcons} ${className}`} aria-hidden="true">
     {floatingIcons.map(file => <img key={file} src={publicAsset(`/image/${assetFolder}/${file}`)} alt="" width="150" height="150" />)}
   </div>;
 }
@@ -17,7 +19,7 @@ export function RequirementsSection({ title, items, iconColor, iconAssets, class
   return <section className={`${styles.requirements} ${className}`} aria-labelledby="requirements-title">
     <div className={styles.container}>
       <h2 id="requirements-title">{title}</h2>
-      <div className={styles.requirementGrid}>{items.map(([Icon, heading, description, color], index) => <article key={heading} className={styles.requirementCard}>
+      <div className={styles.requirementGrid}>{items.map(([Icon, heading, description, color], index) => <article data-polish-card key={heading} className={styles.requirementCard}>
         {iconAssets?.[index] ? <img className={styles.requirementIcon} src={publicAsset(iconAssets[index])} alt="" width="80" height="80" /> : <span className={styles.requirementIcon} style={{ background: color, color: iconColor }}><Icon size={32} strokeWidth={1.6} aria-hidden="true" /></span>}
         <h3>{heading}</h3><p>{description}</p>
       </article>)}</div>
@@ -25,12 +27,12 @@ export function RequirementsSection({ title, items, iconColor, iconAssets, class
   </section>;
 }
 
-export function BenefitsCloud({ title, emphasis, subtitle, items, iconAssets, assetFolder, compact = false, className = '' }) {
+export function BenefitsCloud({ title, emphasis, subtitle, items, iconAssets, icons, assetFolder, compact = false, className = '' }) {
   return <section className={`${styles.container} ${styles.benefitCloud} ${className}`} aria-labelledby="benefits-title">
-    <div className={compact ? styles.benefitCanvas : styles.cloudLayout}>
+    <div data-cloud-stage className={compact ? styles.benefitCanvas : styles.cloudLayout}>
     <FloatingIcons assetFolder={assetFolder} />
-    <div className={styles.cloudCopy}><h2 id="benefits-title">{title}<br /><strong>{emphasis}</strong></h2>{subtitle && <p>{subtitle}</p>}</div>
-    <ul>{items.map((benefit, index) => <li key={benefit} className={styles[`pill${index}`]}><span className={iconAssets?.[index] ? styles.assetPill : undefined}>{iconAssets?.[index] ? <img src={publicAsset(iconAssets[index])} alt="" width="49" height="49" /> : <Check size={19} />}</span>{benefit}</li>)}</ul>
+    <div data-cloud-copy className={styles.cloudCopy}><h2 id="benefits-title">{title}<br /><strong>{emphasis}</strong></h2>{subtitle && <p>{subtitle}</p>}</div>
+    <ul data-cloud-tags>{items.map((benefit, index) => <li key={benefit} className={styles[`pill${index}`]}><span className={iconAssets?.[index] ? styles.assetPill : undefined}>{iconAssets?.[index] ? <img src={publicAsset(iconAssets[index])} alt="" width="49" height="49" /> : React.createElement(icons?.[index] || Check, {size:19})}</span>{benefit}</li>)}</ul>
     </div>
   </section>;
 }
@@ -118,24 +120,25 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
   </section>;
 }
 
-export function IndustriesSection({ title, items, folder, imageAssets, className = '', hideIcons = false }) {
+export function IndustriesSection({ title, items, folder, imageAssets, className = '', hideIcons = false, autoLoop = false }) {
+  const Rail = autoLoop ? AutoLoopRail : 'div';
   return <section className={`${styles.container} ${styles.industries} ${className}`} aria-labelledby="industries-title">
     <h2 id="industries-title">{title}</h2>
-    <div className={styles.industryGrid}>{items.map(([Icon, heading, description, asset]) => <article className={styles.industryCard} key={heading}>
-      <img src={publicAsset(imageAssets?.[asset] || `/image/${folder}/${asset}.webp`)} width="540" height="237" alt={`${heading} industry`} loading="lazy" />
+    <Rail {...(autoLoop ? {variant:'partnership'} : {})} className={autoLoop ? styles.autoIndustryRail : styles.industryGrid} tabIndex={autoLoop ? 0 : undefined} role={autoLoop ? 'region' : undefined} aria-label={autoLoop ? title : undefined}>{items.map(([Icon, heading, description, asset]) => <article className={styles.industryCard} key={heading}>
+      <img src={publicAsset(imageAssets?.[asset] || `/image/${folder}/${asset}.webp`)} width="540" height="237" alt={`${heading} industry`} loading={autoLoop ? 'eager' : 'lazy'} />
       <div><h3>{!hideIcons && <Icon size={27} strokeWidth={1.7} aria-hidden="true" />}{heading}</h3><p>{description}</p></div>
-    </article>)}</div>
+    </article>)}</Rail>
   </section>;
 }
 
-export function SiteFooter({ page, assetFolder, oneScreen = false }) {
+export function SiteFooter({ page, assetFolder, oneScreen = false, title, description }) {
   const isAdvertiser = page === 'advertisers';
   return <div className={`${styles.footerShell} ${oneScreen ? styles.compactClosing : ''}`} data-inner-section-group={oneScreen ? '' : undefined}>
     <section className={styles.closingCta} aria-labelledby="partnership-cta-title">
       <FloatingIcons assetFolder={assetFolder} />
-      <h2 id="partnership-cta-title">{isAdvertiser ? <>Ready to Scale Your<br />Customer Acquisition?</> : <>Ready to Start Buying<br />Quality Leads?</>}</h2>
-      <p>{isAdvertiser ? <>Tell us about your business and campaign goals, and our team will work with you to<br className={styles.desktopBreak} /> build a performance marketing campaign that delivers real results.</> : <>Tell us what you're looking for, and our team will work with you to<br className={styles.desktopBreak} /> build a lead-generation campaign around your requirements.</>}</p>
-      <a className={styles.darkButton} href="#contact">Let's Work Together <ArrowRight size={22} /></a>
+      <h2 id="partnership-cta-title">{title ?? (isAdvertiser ? <>Ready to Scale Your<br />Customer Acquisition?</> : <>Ready to Start Buying<br />Quality Leads?</>)}</h2>
+      <p>{description ?? (isAdvertiser ? <>Tell us about your business and campaign goals, and our team will work with you to<br className={styles.desktopBreak} /> build a performance marketing campaign that delivers real results.</> : <>Tell us what you're looking for, and our team will work with you to<br className={styles.desktopBreak} /> build a lead-generation campaign around your requirements.</>)}</p>
+      <a data-cta="dark" className={styles.darkButton} href="#contact">Let's Work Together <ArrowRight size={22} /></a>
     </section>
     <Footer page={page} />
   </div>;

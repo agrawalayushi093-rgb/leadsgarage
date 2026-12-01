@@ -53,7 +53,7 @@ export default function AboutUs() {
               More Than<br />Performance. <span className={styles.typedGrowth}><TypingHighlight>Built for Growth.</TypingHighlight></span>
             </h1>
             <p>We're marketers, builders, and problem-solvers who believe great marketing starts with the right people and the right approach.</p>
-            <a className={shared.whiteButton} href="#contact">Let's Work Together</a>
+            <a data-cta="primary" className={shared.whiteButton} href="#contact">Let's Work Together</a>
           </div>
           <div data-hero-art className={styles.heroArt}>
             <img src={aboutAsset('Group 40256.png')} width="642" height="474" alt="The LeadsGarage team working together on digital growth." fetchPriority="high" />
@@ -120,7 +120,7 @@ export default function AboutUs() {
           <div className={styles.ctaCopy}>
             <h2 id="about-cta-title">Unlock the Power of<br />Quality Leads</h2>
             <p>Let's discuss how we can help your business reach new heights</p>
-            <a href="#contact">Let’s connect <span><ArrowRight size={18} /></span></a>
+            <a data-cta="brand" href="#contact">Let’s connect <span><ArrowRight size={18} /></span></a>
           </div>
           <img className={styles.dashboard} src={aboutAsset('Frame 1000004766.png')} width="1620" height="340" alt="Quality traffic, real leads, customer insights, earnings and global opportunities" loading="lazy" />
         </section>

@@ -218,6 +218,20 @@
  padding-bottom:clamp(40px,4vw,64px) !important;
 }
 :global(#affiliate-marketing-main) > .channels { padding-bottom:24px !important; }
+/* The document scrolls the channel track; there is no nested scroll viewport. */
+:global(#affiliate-marketing-main) .channels { display:block; min-height:0; padding-block:0 !important; }
+.channelFrame { display:grid; grid-template-columns:1.15fr .8fr; gap:10%; align-items:center; }
+:global(#affiliate-marketing-main) .channelViewport { height:auto; overflow:visible; padding:0 4px; }
+:global(#affiliate-marketing-main) .channelTrack { transform:none; transition:none; }
+:global(#affiliate-marketing-main) .channels[data-channels-pinned] { height:calc(var(--channels-pin-height) + var(--channels-distance)); }
+[data-channels-pinned] .channelFrame { position:sticky; top:var(--channels-pin-top); height:var(--channels-pin-height); }
+:global(#affiliate-marketing-main) [data-channels-pinned] .channelViewport { height:var(--channels-window); overflow:clip; }
+@media(min-width:768px) and (max-width:1000px) { .channelFrame { grid-template-columns:45% 51%; gap:4%; } }
+@media(max-width:767px) {
+ .channelFrame { grid-template-columns:1fr; gap:28px; }
+ :global(#affiliate-marketing-main) .channelViewport { height:auto; max-width:100%; }
+ :global(#affiliate-marketing-main) .channelCard { min-height:0; }
+}
 :global(#affiliate-marketing-main) .whyPartner > h2 { margin-bottom:clamp(28px,3vw,40px); }
 
 /* Inbound spacing follows the content rather than forcing blank viewport space. */
@@ -316,9 +330,9 @@
 :global(#inbound-calls-main) .conversationsGrid { margin-top:36px; grid-template-columns:1.35fr 1fr; gap:5%; }
 :global(#inbound-calls-main) .conversationsGrid ul { gap:36px 24px; }
 .inboundClosing > div { margin:clamp(28px,3.5vw,56px) auto 20px; width:calc(100% - 4.4%); padding:0 12px 12px; border-radius:clamp(28px,3vw,52px); }
-.inboundClosing section[aria-labelledby="partnership-cta-title"] { padding:clamp(56px,6vw,100px) 12% clamp(48px,5vw,80px); }
-.inboundClosing section[aria-labelledby="partnership-cta-title"] h2 { font-size:clamp(30px,3.5vw,58px); max-width:850px; margin:auto; }
-.inboundClosing section[aria-labelledby="partnership-cta-title"] p { font-size:clamp(13px,1.15vw,18px); margin:24px auto; max-width:780px; }
+.inboundClosing section[aria-labelledby="partnership-cta-title"] { padding:clamp(44px,6dvh,72px) 18% clamp(40px,5dvh,64px); }
+.inboundClosing section[aria-labelledby="partnership-cta-title"] h2 { font-size:clamp(30px,min(3.5vw,6dvh),58px); max-width:32ch; margin:0 auto; line-height:1.2; text-wrap:balance; }
+.inboundClosing section[aria-labelledby="partnership-cta-title"] p { font-size:clamp(15px,1.15vw,20px); font-weight:400; line-height:1.65; margin:clamp(20px,2.8dvh,30px) auto; max-width:68ch; text-wrap:balance; }
 .inboundClosing section[aria-labelledby="partnership-cta-title"] a { min-height:44px; padding:12px 22px; font-size:14px; }
 .inboundClosing footer { width:100%; margin:0; border-radius:clamp(24px,3vw,48px); }
 @media(max-width:900px) {
@@ -330,7 +344,7 @@
  :global(#inbound-calls-main) .callProcessGrid article { min-height:300px; }
  :global(#inbound-calls-main) .conversationsGrid { grid-template-columns:1fr; }
  .inboundClosing > div { padding:0 10px 10px; }
- .inboundClosing section[aria-labelledby="partnership-cta-title"] { padding:64px 20px; }
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] { padding:80px 20px 76px; }
 }
 
 /* Model cards share the same proportions and icon treatment. */
@@ -409,3 +423,28 @@
  :global(#inbound-calls-main) .callHero p { font-size:12px; margin:12px 0; }
  :global(#inbound-calls-main) .heroActions a { min-height:36px; padding:8px 16px; font-size:12px; }
 }
+
+/* PPC closing copy has its own clear centre column and four floating corners. */
+.inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img { width:clamp(72px,min(8vw,14dvh),140px); }
+.inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img:nth-child(odd) { left:7%; }
+.inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img:nth-child(even) { right:7%; }
+.inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img:nth-child(-n+2) { top:12%; bottom:auto; }
+.inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img:nth-child(n+3) { top:auto; bottom:15%; }
+@media(prefers-reduced-motion:no-preference) {
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img { animation:ppcClosingFloat 6s ease-in-out infinite; }
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img:nth-child(2) { animation-duration:6.8s; animation-delay:-2s; }
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img:nth-child(3) { animation-duration:5.7s; animation-delay:-3.4s; }
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img:nth-child(4) { animation-duration:6.4s; animation-delay:-1s; }
+}
+@keyframes ppcClosingFloat { 0%,100% { transform:translate3d(0,0,0); } 50% { transform:translate3d(0,-7px,0); } }
+@media(max-width:767px) {
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] h2 { font-size:clamp(27px,7vw,36px); max-width:100%; }
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] p { font-size:15px; margin-block:20px; }
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img { width:42px; }
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img:nth-child(odd) { left:5%; }
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img:nth-child(even) { right:5%; }
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img:nth-child(-n+2) { top:18px; }
+ .inboundClosing section[aria-labelledby="partnership-cta-title"] > :global([aria-hidden="true"]) img:nth-child(n+3) { bottom:18px; }
+}
+
+@media(max-width:767px) { .inboundClosing section[aria-labelledby="partnership-cta-title"] h2 br { display:none; } }
