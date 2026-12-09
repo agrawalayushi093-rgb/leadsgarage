@@ -61,7 +61,7 @@
  transition:opacity .5s ease .05s,transform .65s cubic-bezier(.22,1,.36,1);
 }
 .card[data-active="true"] .illustration { opacity:1; transform:translateY(0); }
-.illustration.advertiserIllustration { width:70%; right:10%; bottom:calc(32 * var(--audience-unit)); max-height:38%; object-position:right bottom; }
+.illustration.advertiserIllustration { width:74%; right:2%; bottom:calc(42 * var(--audience-unit)); max-height:42%; object-position:right bottom; }
 .curvesBack,.curvesFront { position:absolute; inset:0; pointer-events:none; }
 :global(#audience).section > .curvesBack,:global(#audience).section > .curvesFront { width:100%; max-width:none; height:100%; padding:0; }
 .curvesBack { z-index:0; }
@@ -153,10 +153,26 @@
 
 /* Touch layouts show both complete card treatments without requiring hover. */
 @media (max-width:767px) {
+ :global(#audience).section { height:auto; padding:24px 16px; }
+ :global(#audience).section > .content { height:auto; }
+ .cards { width:100%; grid-template-columns:minmax(0,1fr); grid-template-rows:auto; gap:16px; }
+ .card,.card[data-active="true"] { height:auto; display:flex; flex-direction:column; }
+ .copy { padding:24px 24px 0; }
+ .intro { display:block; font-size:22px; line-height:1.2; }
+ :global(#audience) .card h3 { display:block; font-size:28px; line-height:1.2; margin:4px 0 0; }
+ :global(#audience) .card p { max-width:100%; font-size:14px; line-height:1.6; margin-top:12px; }
+ .fullDescription { display:none; }
+ .compactDescription { display:block; }
+ .connect { margin-top:16px; }
+ .card .illustration,.card .illustration.advertiserIllustration {
+  display:block; position:relative; width:min(66%,240px); height:auto; max-height:none;
+  right:auto; bottom:auto; margin:18px 16px 22px auto; object-fit:contain;
+ }
  .card { color:white; }
  .card::before { opacity:1; }
  .card .illustration { opacity:1; transform:translateY(0); }
  .card .connect { box-shadow:0 7px 12px -8px #fff; }
  :global(#audience).section:has(.card[data-active="true"]) > .curvesFront { z-index:0; }
  :global(#audience).section:has(.card[data-active="true"]) > .curveCutout { display:none; }
+ :global(#audience).section::after { height:20px; }
 }

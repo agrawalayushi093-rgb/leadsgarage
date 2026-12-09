@@ -1826,3 +1826,22 @@
 .healthAndBeauty .actions { margin-top:26px; gap:16px; align-items:center; }
 @media(min-width:768px) { .healthAndBeauty .hero h1 { font-size:clamp(32px,min(3.7vw,6.8dvh),64px); } }
 @media(max-width:767px) { .healthAndBeauty .hero h1 { font-size:clamp(28px,7vw,42px); }.healthAndBeauty .heroCopy > p { font-size:14px; } }
+
+/* Match the supplied industry compositions within the shared List hero frame. */
+.page .hero[data-list-hero] { grid-template-columns:54% 40%; gap:6%; align-items:center; }
+.hero[data-list-hero] h1 { font-weight:700; }
+.hero[data-list-hero] .heroCopy { min-width:0; }
+.hero[data-list-hero] .heroCaption h2 { font-size:clamp(17px,1.45vw,24px); line-height:1.2; letter-spacing:-.02em; }
+.hero[data-list-hero] .heroCaption p { font-size:clamp(11px,.85vw,15px); line-height:1.55; }
+.homeServices .hero[data-list-hero] .highlight { color:white; }
+@media(max-width:767px) {
+ .page .hero[data-list-hero] { grid-template-columns:minmax(0,1fr); }
+ .hero[data-list-hero] .heroArt { width:90%; margin:12px auto 0; }
+ .hero[data-list-hero] .heroPhoto { width:100%; height:auto; max-height:none; }
+ .hero[data-list-hero] .heroCaption { position:relative; left:0; bottom:auto; width:100%; margin-top:12px; padding:18px; }
+ .hero[data-list-hero] .heroCaption h2 { font-size:17px; }
+ .hero[data-list-hero] .heroCaption p { font-size:12px; margin-top:8px; }
+ .hero[data-list-hero] .floatingHeroIcon { width:30%; right:-8%; top:10%; bottom:auto; }
+ .hero[data-list-hero] .insurancePeople { width:28%; top:-10%; left:-8%; }
+ .hero[data-list-hero] .insuranceMegaphone { width:30%; right:-8%; top:30%; bottom:auto; }
+}

@@ -8,6 +8,7 @@ import { SiteFooter } from '../components/PartnershipSections';
 import { publicAsset } from '../utils/publicAsset';
 import shared from '../components/PartnershipPage.module.css';
 import styles from './SolutionPages.module.css';
+import closingStyles from './EmailSms.module.css';
 
 const models = [
   [PhoneIncoming, 'Inbound Calls', 'Connect businesses directly with customers who are actively looking for a solution or service.', 'Customer', 'Business'],
@@ -97,6 +98,6 @@ export default function InboundCallSolutions() {
         </div>
       </section>
     </main>
-    <div className={styles.inboundClosing}><SiteFooter page="inboundCalls" title={<>Ready to Start Buying Quality <br />Leads?</>} description="Tell us what you're looking for, and our team will work with you to build a lead-generation campaign around your requirements." /></div>
+    <div className={closingStyles.closing}><SiteFooter page="inboundCalls" /></div>
   </div>;
 }

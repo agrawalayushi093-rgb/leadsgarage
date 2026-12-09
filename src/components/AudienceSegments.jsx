@@ -31,11 +31,17 @@ export default function AudienceSegments({ onOpenContact }) {
  useLayoutEffect(() => {
   const cards = [...section.current.querySelectorAll('article')];
   const layout = () => cards.forEach(card => {
+   if (matchMedia('(max-width:767px)').matches) {
+    card.style.removeProperty('--art-height');
+    return;
+   }
    const copy = card.firstElementChild;
-   const inset = parseFloat(getComputedStyle(card.querySelector('img')).bottom) || 0;
+   const image = card.querySelector('img');
+   const inset = parseFloat(getComputedStyle(image).bottom) || 0;
    const available = Math.max(0, card.clientHeight - copy.offsetHeight - inset - 20);
-   // The supplied artwork has transparent space at the top; keep its visible edge below the CTA.
-   card.style.setProperty('--art-height', `${Math.min(card.clientHeight * .46, available / .86)}px`);
+   // Advertiser artwork fits wholly below the CTA; Publisher has transparent top space.
+   const artHeight = image.classList.contains(styles.advertiserIllustration) ? available : available / .86;
+   card.style.setProperty('--art-height', `${Math.min(card.clientHeight * .46, artHeight)}px`);
   });
   const observer = new ResizeObserver(layout);
   cards.forEach(card => { observer.observe(card); observer.observe(card.firstElementChild); });

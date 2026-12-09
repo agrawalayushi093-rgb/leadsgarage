@@ -194,7 +194,7 @@ export default function IndustryPageTemplate({
     <div className={`${styles.page} ${styles[page]}`}>
       <main id={`${page}-main`}>
         {/* Section 1: Hero */}
-        <section className={styles.hero} data-page-hero aria-labelledby={`${page}-hero-title`}>
+        <section data-list-hero className={styles.hero} data-page-hero aria-labelledby={`${page}-hero-title`}>
           <div className={styles.heroCopy}>
             <span className={styles.eyebrow}>{eyebrow}</span>
             <h1 id={`${page}-hero-title`}>
@@ -213,6 +213,10 @@ export default function IndustryPageTemplate({
                     <TypingHighlight>{titleHighlight || 'Insurance Coverage'}</TypingHighlight>
                   </span>
                 </>
+              ) : page === 'homeServices' ? (
+                <>Connect With<br />Homeowners Looking for<br />the <span className={styles.highlight}><TypingHighlight>{titleHighlight}</TypingHighlight></span></>
+              ) : page === 'finance' ? (
+                <>Connect With<br />Customers Looking for<br />the <span className={styles.highlight}><TypingHighlight preserveLineBreaks>{'Right Financial\nSolutions'}</TypingHighlight></span></>
               ) : (
                 <>
                   {titlePrefix}{' '}

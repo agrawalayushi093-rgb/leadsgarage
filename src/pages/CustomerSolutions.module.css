@@ -177,7 +177,7 @@
 }
 /* Native artwork paints the circle and arcs at the card's lower edge. */
 .crmSteps article { flex-basis:clamp(280px,46%,460px); min-height:clamp(360px,48dvh,520px); padding-bottom:clamp(150px,17dvh,190px); }
-.crmSteps article { background:white var(--step-art) left calc(100% + clamp(12px,.9vw,18px)) / 74% auto no-repeat; }
+.crmSteps article { background:white var(--step-art) left bottom / 52% auto no-repeat; }
 .crmSteps .stepArt { display:none; }
 .crmSteps article::after { display:none; }
 .page .crmSteps p { font-size:clamp(15px,1.1vw,20px); }

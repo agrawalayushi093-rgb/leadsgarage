@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import Footer from '../components/Footer';
+import DashboardCTA from '../components/DashboardCTA';
+import closingStyles from './HomeFooter.module.css';
 import TypingHighlight from '../components/TypingHighlight';
 import usePageScroll from '../hooks/usePageScroll';
 import { pageUrl } from '../utils/pageRoutes';
@@ -45,7 +47,7 @@ export default function AboutUs() {
   return (
     <div className={`${shared.page} ${styles.page}`}>
       <main id="about-main">
-        <section className={`${shared.hero} ${styles.hero}`} data-page-hero aria-labelledby="about-title">
+        <section data-list-hero className={`${shared.hero} ${styles.hero}`} data-page-hero aria-labelledby="about-title">
           <a className={shared.specialist} href="#contact">Connect with our Specialist <ArrowRight size={18} /></a>
           <div className={shared.heroCopy}>
             <span className={shared.eyebrow}>About Leadsgarage</span>
@@ -114,16 +116,8 @@ export default function AboutUs() {
         </section>
       </main>
 
-      <div className={styles.footer}>
-        <section className={styles.cta} aria-labelledby="about-cta-title">
-          {['Group 40197.png', 'Group 40195.png', 'Group 40198.png', 'Group 40196.png'].map((file, index) => <img key={file} className={styles['ctaIcon' + index]} src={aboutAsset(file)} alt="" aria-hidden="true" />)}
-          <div className={styles.ctaCopy}>
-            <h2 id="about-cta-title">Unlock the Power of<br />Quality Leads</h2>
-            <p>Let's discuss how we can help your business reach new heights</p>
-            <a data-cta="brand" href="#contact">Let’s connect <span><ArrowRight size={18} /></span></a>
-          </div>
-          <img className={styles.dashboard} src={aboutAsset('Frame 1000004766.png')} width="1620" height="340" alt="Quality traffic, real leads, customer insights, earnings and global opportunities" loading="lazy" />
-        </section>
+      <div className={`${shared.footerShell} ${closingStyles.shell}`}>
+        <DashboardCTA contactHref="#contact" assetFolder="About" />
         <Footer page="about" />
       </div>
     </div>

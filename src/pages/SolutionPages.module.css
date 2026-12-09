@@ -226,6 +226,12 @@
 :global(#affiliate-marketing-main) .channels[data-channels-pinned] { height:calc(var(--channels-pin-height) + var(--channels-distance)); }
 [data-channels-pinned] .channelFrame { position:sticky; top:var(--channels-pin-top); height:var(--channels-pin-height); }
 :global(#affiliate-marketing-main) [data-channels-pinned] .channelViewport { height:var(--channels-window); overflow:clip; }
+:global(#affiliate-marketing-main) [data-channels-pinned] .channelTrack { position:relative; height:100%; }
+:global(#affiliate-marketing-main) [data-channels-pinned] .channelCard {
+ position:absolute; inset:0 0 auto; height:var(--channels-card-height);
+ z-index:calc(1 + var(--channel-layer)); transform-origin:center top;
+ will-change:transform; border:1px solid #ffffff40; box-shadow:0 12px 24px #132b5620;
+}
 @media(min-width:768px) and (max-width:1000px) { .channelFrame { grid-template-columns:45% 51%; gap:4%; } }
 @media(max-width:767px) {
  .channelFrame { grid-template-columns:1fr; gap:28px; }

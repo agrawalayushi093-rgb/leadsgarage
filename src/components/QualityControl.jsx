@@ -2,6 +2,7 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCheck, SlidersHorizontal, ChartLine, Blocks, ChartPie } from 'lucide-react';
 import { publicAsset } from '../utils/publicAsset';
 import styles from './QualityControl.module.css';
+import useMobileStepScroll from '../hooks/useMobileStepScroll';
 
 const slides = [
   { title: 'Quality Control', label: 'Protected impressions', description: 'Premium placements with every impression protected from bots, unsafe content, and domain-arbitrage traffic.', icon: CheckCheck, image: 'image 113.png' },
@@ -59,8 +60,9 @@ export default function QualityControl() {
       const panelWidth = viewport.current.clientWidth;
       const referenceHeight = panelWidth >= 900 ? panelWidth * .575 : height - top - 20;
       element.style.setProperty('--quality-height', `${Math.max(220, Math.min(height - top - 20, referenceHeight))}px`);
-      const travelPerCard = matchMedia('(max-width: 767px)').matches ? .45 : .36;
-      element.style.setProperty('--quality-travel', `${Math.max(160, height * travelPerCard) * (slides.length - 1)}px`);
+      const mobile = matchMedia('(max-width: 767px)').matches;
+      const travelPerCard = mobile ? Math.max(600, height) : Math.max(160, height * .36);
+      element.style.setProperty('--quality-travel', `${travelPerCard * (slides.length - 1)}px`);
       element.style.setProperty('--active-card-width', `${Math.min(panelWidth >= 900 ? panelWidth * .336 : 460, panelWidth - 32)}px`);
       distance = Math.max(1, element.offsetHeight - height + top);
       scroll();
@@ -226,8 +228,10 @@ export default function QualityControl() {
     const start = scrollY + element.getBoundingClientRect().top - top;
     const distance = element.offsetHeight - innerHeight + top;
     const progress = (next + .5) / slides.length;
-    window.dispatchEvent(new CustomEvent('page-scroll-to', {detail:{top:start + distance * progress}}));
+    if (matchMedia('(max-width:767px)').matches) window.scrollTo({top:start + distance * progress,behavior:'smooth'});
+    else window.dispatchEvent(new CustomEvent('page-scroll-to', {detail:{top:start + distance * progress}}));
   }, []);
+  useMobileStepScroll(section, activeRef, slides.length, select, '--quality-top');
   return <section ref={section} id="quality" className={styles.section} aria-labelledby="quality-title">
     <div className={styles.panel}>
       <header className={styles.header}>

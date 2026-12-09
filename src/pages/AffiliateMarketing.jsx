@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, ChartNoAxesCombined, Expand, Gauge, Handshake, H
 import { RequirementsSection } from '../components/PartnershipSections';
 import DashboardCTA from '../components/DashboardCTA';
 import Footer from '../components/Footer';
-import footerStyles from './AffiliateFooter.module.css';
+import footerStyles from './HomeFooter.module.css';
 import { publicAsset } from '../utils/publicAsset';
 import shared from '../components/PartnershipPage.module.css';
 import styles from './SolutionPages.module.css';
@@ -48,18 +48,32 @@ function ChannelShowcase() {
     const section = sectionRef.current, frame = frameRef.current, viewport = viewportRef.current, track = trackRef.current;
     const desktop = matchMedia('(min-width:768px) and (min-height:600px)');
     const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-    let metrics = null, paintId = 0, layoutId = 0, disposed = false;
-    const paint = () => {
+    const cards = [...track.children], transitions = cards.length - 1, duration = transitions + .85;
+    let metrics = null, paintId = 0, layoutId = 0, disposed = false, current = 0, target = 0, previousTime = 0;
+    const paint = time => {
       paintId = 0;
       if (!metrics) return;
-      const offset = Math.max(0, Math.min(metrics.distance, scrollY - metrics.start));
-      track.style.transform = 'translate3d(0,' + -offset + 'px,0)';
+      const elapsed = Math.min(250, previousTime ? time - previousTime : 16.67);
+      previousTime = time;
+      current += (target - current) * (1 - Math.exp(-elapsed / 40));
+      if (Math.abs(target - current) < .0005) current = target;
+      const closing = Math.max(0, Math.min(1, (current - transitions) / .5));
+      cards.forEach((card,index) => {
+        const arrival = index === 0 ? 1 : Math.max(0, Math.min(1, current - index + 1));
+        const y = (1 - arrival) * metrics.incoming + index * metrics.strip * arrival * (1 - closing);
+        const scale = 1 - Math.max(0, Math.min(transitions - index, current - index)) * .025;
+        card.style.transform = `translate3d(0,${y.toFixed(3)}px,0) scale(${scale.toFixed(5)})`;
+      });
+      if (current !== target) paintId = requestAnimationFrame(paint);
+      else previousTime = 0;
     };
     const reset = () => {
       metrics = null;
       section.removeAttribute('data-channels-pinned');
-      ['--channels-pin-top','--channels-pin-height','--channels-distance','--channels-window'].forEach(name => section.style.removeProperty(name));
+      ['--channels-pin-top','--channels-pin-height','--channels-distance','--channels-window','--channels-card-height'].forEach(name => section.style.removeProperty(name));
       track.style.removeProperty('transform');
+      cards.forEach(card => card.style.removeProperty('transform'));
+      cancelAnimationFrame(paintId); paintId = 0; previousTime = 0;
       viewport.scrollTop = 0;
     };
     const layout = () => {
@@ -69,25 +83,31 @@ function ChannelShowcase() {
       if (!desktop.matches || reduced.matches) return;
       const top = Math.ceil(document.querySelector('.site-header-spacer')?.getBoundingClientRect().height || 80) + 12;
       const height = innerHeight - top - 20;
-      const tallest = Math.max(...[...track.children].map(card => card.offsetHeight));
+      const tallest = Math.max(...cards.map(card => card.offsetHeight));
       if (height < tallest + 40 || frame.firstElementChild.offsetHeight > height - 40) return;
-      const cardHeights = [...track.children].map(card => card.offsetHeight);
-      const gap = parseFloat(getComputedStyle(track).gap) || 16;
-      const pairHeight = Math.max(...cardHeights.slice(1).map((h, i) => h + cardHeights[i] + gap));
-      const windowHeight = Math.min(height - 40, Math.max(tallest + 16, Math.min(560, pairHeight)));
+      const strip = Math.max(12, Math.min(30, innerHeight * .028));
+      const windowHeight = tallest + strip * transitions + 24;
+      if (windowHeight > height - 24) return;
       section.style.setProperty('--channels-pin-top', top + 'px');
       section.style.setProperty('--channels-pin-height', height + 'px');
       section.style.setProperty('--channels-window', windowHeight + 'px');
-      const distance = Math.max(0, track.scrollHeight - windowHeight);
+      section.style.setProperty('--channels-card-height', tallest + 'px');
+      const distance = Math.max(240, innerHeight * .62) * transitions + Math.max(160, innerHeight * .2);
       section.style.setProperty('--channels-distance', distance + 'px');
       section.setAttribute('data-channels-pinned', '');
-      metrics = {start:scrollY + section.getBoundingClientRect().top - top, distance};
-      paint();
+      metrics = {top, distance, strip, incoming:windowHeight + 180};
+      current = target = Math.max(0, Math.min(1, (top - section.getBoundingClientRect().top) / distance)) * duration;
+      paint(performance.now());
     };
     const requestLayout = () => { if (!disposed && !layoutId) layoutId = requestAnimationFrame(layout); };
-    const scroll = () => { if (metrics && !paintId) paintId = requestAnimationFrame(paint); };
+    const scroll = () => {
+      if (!metrics) return;
+      target = Math.max(0, Math.min(1, (metrics.top - section.getBoundingClientRect().top) / metrics.distance)) * duration;
+      if (Math.abs(target - current) > 1.25) current = target - Math.sign(target - current) * .3;
+      if (!paintId) paintId = requestAnimationFrame(paint);
+    };
     const observer = new ResizeObserver(requestLayout);
-    observer.observe(track); observer.observe(frame.firstElementChild);
+    cards.forEach(card => observer.observe(card)); observer.observe(frame.firstElementChild);
     const nav = document.querySelector('.site-header-spacer'); if (nav) observer.observe(nav);
     window.addEventListener('scroll', scroll, {passive:true});
     window.addEventListener('resize', requestLayout);
@@ -108,7 +128,7 @@ function ChannelShowcase() {
       <p>Different audiences respond to different channels. Leadsgarage brings multiple performance channels together so you can reach the right audience, generate quality actions, and scale what works.</p>
     </div>
     <div ref={viewportRef} className={styles.channelViewport} role="group" aria-label="Six performance marketing channels">
-      <div ref={trackRef} className={styles.channelTrack}>{channels.map(([, title, description], index) => <article key={title} className={`${styles.channelCard} ${styles[`channel${index}`]}`}>
+      <div ref={trackRef} className={styles.channelTrack}>{channels.map(([, title, description], index) => <article key={title} style={{'--channel-layer':index}} className={`${styles.channelCard} ${styles[`channel${index}`]}`}>
         <img className={styles.channelIcon} src={affiliateIcon(channelIcons[index])} width="72" height="72" alt="" /><h3>{title}</h3><p>{description}</p>
       </article>)}</div>
     </div>
@@ -125,7 +145,7 @@ export default function AffiliateMarketing() {
   }, []);
   return <div className={`${shared.page} ${styles.page}`}>
     <main id="affiliate-marketing-main">
-      <section className={`${shared.hero} ${styles.solutionHero} ${styles.affiliateHero} ${heroStyles.hero}`} data-page-hero aria-labelledby="affiliate-marketing-title">
+      <section data-list-hero className={`${shared.hero} ${styles.solutionHero} ${styles.affiliateHero} ${heroStyles.hero}`} data-page-hero aria-labelledby="affiliate-marketing-title">
         <a className={shared.specialist} href="#contact">Connect with our Specialist <ArrowRight size={18} /></a>
         <div className={shared.heroCopy}>
           <span className={shared.eyebrow}>Affiliate Marketing</span>

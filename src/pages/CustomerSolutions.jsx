@@ -2,15 +2,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import '../components/CloudSections.css';
 import { ArrowLeft, ArrowRight, Compass } from 'lucide-react';
 import useHorizontalWheel from '../hooks/useHorizontalWheel';
-import Footer from '../components/Footer';
-import { FloatingIcons } from '../components/PartnershipSections';
+import { FloatingIcons, SiteFooter } from '../components/PartnershipSections';
 import { publicAsset } from '../utils/publicAsset';
 import shared from '../components/PartnershipPage.module.css';
 import s from './CustomerSolutions.module.css';
+import closingStyles from './EmailSms.module.css';
 const asset = file => publicAsset('/image/CRM/' + file);
 function PageTitle({title}) { useEffect(()=>{const old=document.title;document.title=title+' | Leads Garage';return()=>{document.title=old;};},[title]);return null; }
-function Hero({label,title,description,children,button='Let’s Connect'}) { return <section className={`${shared.hero} ${s.hero}`}><a className={`${shared.specialist} ${s.specialist}`} href="#contact">Connect with our Specialist <ArrowRight size={14}/></a><div><span className={shared.eyebrow}>{label}</span><h1>{title}</h1><p>{description}</p><div className={s.heroButtons}><a data-cta="primary" className={s.button} href="#contact">{button}</a><a data-cta="secondary" className={s.secondaryButton} href="#contact">Get Expert Guidance</a></div></div><div className={s.heroArt}>{children}</div></section>; }
-function Closing({crm=false}) { return <div className={`${shared.footerShell} ${s.closing} ${crm ? s.crmClosing : ''}`}><section className={s.cta}><FloatingIcons assetFolder={crm ? "CRM" : "Home"}/><h2>{crm ? <>Let’s Build a CRM<br/>That Works for You</> : <>Ready to Start Buying<br/>Quality Leads?</>}</h2><p>Let’s discuss how we can help your business reach new heights</p><a data-cta="primary" href="#contact" className={s.button}>Let’s connect <span className={s.ctaArrow}><ArrowRight size={17}/></span></a></section><Footer page={crm?'crmConsultation':'emailSms'}/></div>; }
+function Hero({label,title,description,children,button='Let’s Connect'}) { return <section data-list-hero className={`${shared.hero} ${s.hero}`}><a className={`${shared.specialist} ${s.specialist}`} href="#contact">Connect with our Specialist <ArrowRight size={14}/></a><div><span className={shared.eyebrow}>{label}</span><h1>{title}</h1><p>{description}</p><div className={s.heroButtons}><a data-cta="primary" className={s.button} href="#contact">{button}</a><a data-cta="secondary" className={s.secondaryButton} href="#contact">Get Expert Guidance</a></div></div><div className={s.heroArt}>{children}</div></section>; }
+function Closing({crm=false}) { return <div className={closingStyles.closing}><SiteFooter page={crm ? 'crmConsultation' : 'emailSms'} assetFolder={crm ? 'CRM' : 'Home'} title={crm ? <>Let’s Build a CRM<br/>That Works for You</> : <>Ready to Start Buying<br/>Quality Leads?</>} description="Let’s discuss how we can help your business reach new heights" buttonText="Let’s connect" /></div>; }
 export function CRMConsultation(){ const services=[['CRM Implementation','Icon Container (1).png','High-impact strategies designed to deliver consistent results for your specific business goals.'],['Data Migration','Icon Container (2).png','High-impact strategies designed to deliver consistent results for your specific business goals.'],['Automation','Icon Container (4).png','High-impact strategies designed to deliver consistent results for your specific business goals.'],['Analytics Setup','Icon Container (6).png','High-impact strategies designed to deliver consistent results for your specific business goals.']];
 const stepsTrackRef = useRef(null);
 const [activeStep, setActiveStep] = useState(0);

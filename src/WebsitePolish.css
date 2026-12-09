@@ -1,10 +1,64 @@
 /* Shared interaction tokens. Page palettes and scroll timelines stay local. */
 html[data-site-page] {
+  --site-section-space:clamp(32px,3.4vw,48px);
   --site-ink:#07142d;
   --site-accent:#245fe5;
   --site-cta-size:clamp(14px,1.05vw,16px);
   --site-cta-radius:999px;
   --site-focus:#276de5;
+}
+/* Only static outer sections opt in. Hero, form and scroll-story sizing stays local. */
+/* Solution heroes share the List Management card's outer dimensions. */
+html[data-site-page] body #root [data-list-hero] {
+  box-sizing:border-box !important;
+  width:min(96vw,1920px) !important;
+  max-width:1920px !important;
+  min-height:calc(100dvh - var(--section-nav,90px) - clamp(18px,3dvh,42px)) !important;
+  height:auto !important;
+  margin:0 auto clamp(18px,3dvh,42px) !important;
+  padding:clamp(28px,6dvh,76px) 5% !important;
+  border-radius:clamp(24px,2.5vw,48px) !important;
+}
+html[data-site-page="socialMediaMarketing"] body #root [data-social-frame]:has(> [data-list-hero]) { padding:0 !important; }
+@media(max-width:1100px),(max-height:599px) {
+  html[data-site-page] body #root [data-list-hero] {
+    min-height:0 !important;
+    margin:12px auto 32px !important;
+    padding:36px 5% !important;
+  }
+}
+@media(max-width:767px) {
+  html[data-site-page] body #root [data-list-hero] {
+    padding:32px 7% !important;
+    gap:36px !important;
+  }
+}
+html[data-site-page] body #root main section[data-section-spacing="content"] {
+  box-sizing:border-box;
+  min-height:0 !important;
+  min-block-size:0 !important;
+  height:auto !important;
+  block-size:auto !important;
+  margin-block:0 !important;
+  padding-block:var(--site-section-space) !important;
+}
+html[data-site-page] body #root main section:is([data-section-spacing="cloud"],[data-section-spacing="composition"]) {
+  margin-block:var(--site-section-space) !important;
+}
+html[data-site-page="advertisers"] body #root #advertisers-main [aria-labelledby="industries-title"] {
+  padding-bottom:24px !important;
+}
+html[data-site-page="advertisers"] body #root #advertisers-main [aria-labelledby="steps-title"] {
+  padding-top:24px !important;
+}
+/* Home's pinned canvases retain their travel; trim just the space outside them. */
+html[data-site-page="home"] body #root #solutions { margin-top:var(--site-section-space); }
+html[data-site-page="home"] body #root #quality { margin-top:var(--site-section-space); }
+html[data-site-page="home"] body #root #audience { margin-top:var(--site-section-space); }
+html[data-site-page="home"] body #root #team { padding-top:var(--site-section-space); }
+/* These stories measure their own internal scroll distances. */
+html[data-site-page="webDevelopment"] body #root main > [data-native-page-scroll] {
+  margin-block:clamp(24px,2.5vw,36px);
 }
 html[data-site-page] :is(a,button,input,textarea,select,summary,[tabindex]):focus-visible {
   outline:3px solid var(--site-focus) !important;
@@ -59,6 +113,46 @@ html[data-site-page] [data-cta="dark"] {
 }
 html[data-site-page] [data-cta] > svg { flex-shrink:0; width:19px; height:19px; }
 html[data-site-page] [data-cta]:active { translate:0 1px; filter:brightness(.96); }
+/* Home connect actions match the compact blue pill reference. */
+html:is([data-site-page="home"],[data-site-page="affiliateMarketing"],[data-site-page="about"]) body #root [data-cta="brand"] {
+  width:auto !important;
+  min-width:0 !important;
+  min-height:40px !important;
+  height:auto !important;
+  padding:9px 22px !important;
+  gap:9px !important;
+  color:#fff !important;
+  background:linear-gradient(105deg,#2d70ff,#123dac) !important;
+  border:0 !important;
+  border-radius:999px !important;
+  font-size:clamp(12px,1vw,14px) !important;
+  font-weight:500 !important;
+  box-shadow:none !important;
+}
+html:is([data-site-page="home"],[data-site-page="affiliateMarketing"],[data-site-page="about"]) body #root [data-cta="brand"] > span {
+  display:contents !important;
+  color:inherit !important;
+}
+html:is([data-site-page="home"],[data-site-page="affiliateMarketing"],[data-site-page="about"]) body #root [data-cta="brand"] svg { width:16px !important; height:16px !important; color:#fff !important; }
+html:is([data-site-page="home"],[data-site-page="affiliateMarketing"],[data-site-page="about"]) body #root #showcase [data-cta="brand"] { min-width:0 !important; box-shadow:none !important; }
+/* The expanded audience card has the larger outlined, glowing connect action. */
+html[data-site-page="home"] body #root #audience article[data-active="true"] [data-cta="brand"] {
+  width:calc(292 * var(--audience-unit)) !important;
+  min-height:40px !important;
+  height:calc(72 * var(--audience-unit)) !important;
+  padding:0 18px !important;
+  font-size:clamp(12px,calc(26 * var(--audience-unit)),20px) !important;
+  border:1px solid #ffffff85 !important;
+  box-shadow:0 7px 12px -5px #ffffffa6 !important;
+}
+@media(max-width:767px) {
+  html[data-site-page="home"] body #root #audience article[data-active="true"] [data-cta="brand"] {
+    width:auto !important; height:40px !important; font-size:12px !important;
+  }
+}
+@media(hover:hover) and (pointer:fine) {
+  html[data-site-page="home"] body #root [data-cta="brand"]:hover { filter:brightness(1.08); box-shadow:0 5px 12px #123dac25 !important; }
+}
 html[data-site-page] [data-polish-heading] {
   font-size:clamp(28px,min(2.7vw,4.8dvh),46px) !important;
   line-height:1.25 !important;
@@ -79,6 +173,7 @@ html[data-site-page] :is(button[aria-pressed="true"],button[aria-current="true"]
   html[data-site-page] button:not([data-cta]):not(:disabled):hover { filter:brightness(1.04); }
 }
 @media(max-width:767px) {
+  html[data-site-page] { --site-section-space:28px; }
   html[data-site-page] [data-cta] { min-height:46px !important; padding:12px 22px !important; }
   html[data-site-page] [data-polish-heading] { font-size:clamp(27px,7.2vw,34px) !important; }
   html[data-site-page] :is(input:not([type="checkbox"]):not([type="radio"]),select) { min-height:46px; font-size:16px; }

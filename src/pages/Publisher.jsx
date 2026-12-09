@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { ArrowRight, BadgeDollarSign, Rocket, TrendingUp, CreditCard, Headphones, ShieldCheck, MessageSquare, Target, CheckCircle2, Expand } from 'lucide-react';
 import { contactUrl, MediaSlot, PublisherDashboard, MarketIndustries, MarketFooter } from '../components/MarketPageSections';
 import styles from './MarketPages.module.css';
+import faqStyles from './Advertisers.module.css';
 import TypingHighlight from '../components/TypingHighlight';
 import { publicAsset } from '../utils/publicAsset';
 
@@ -58,7 +59,7 @@ export default function Publisher() {
   <section className={`${styles.screen} ${styles.split} ${styles.partner}`} aria-labelledby="publisher-partner-title"><div className={styles.copy}><h2 id="publisher-partner-title">Grow With<br/><strong>a Partner</strong></h2><p>We're more than a network—we’re a performance partner focused on helping you maximize every opportunity.</p><a data-cta="brand" className={styles.blueButton} href={contactUrl()}>Join Leadsgarage <ArrowRight size={18}/></a></div><div className={styles.partnerPhotoVisual}><MediaSlot src={images.partner} alt="Publisher working on a laptop with campaign support"/><span className={`${styles.featureBadge} ${styles.feature0}`}><img src={publicAsset(partnerIcons[0])} width="42" height="42" alt=""/><span><strong>Exclusive Campaigns</strong><small>Access premium, hand-picked offers.</small></span></span><span className={`${styles.featureBadge} ${styles.feature1}`}><img src={publicAsset(partnerIcons[1])} width="42" height="42" alt=""/><span><strong>Transparent Reporting</strong><small>Clear data and real-time insights.</small></span></span><span className={`${styles.featureBadge} ${styles.feature2}`}><img src={publicAsset(partnerIcons[2])} width="42" height="42" alt=""/><span><strong>Higher Conversions</strong><small>Quality offers that convert better.</small></span></span><span className={`${styles.featureBadge} ${styles.feature3}`}><img src={publicAsset(partnerIcons[3])} width="42" height="42" alt=""/><span><strong>Dedicated Growth Support</strong><small>A team that helps you scale consistently.</small></span></span></div></section>
  </main>
  <MarketFooter page="publisher" title={<>Have questions or need<br/>a custom solution?</>} art={images.closing} watermark={images.watermark}>
-  <section className={styles.faq} aria-labelledby="publisher-faq-title"><h2 id="publisher-faq-title">Frequently Asked Questions</h2><div>{questions.map(([question,answer])=><details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div><a data-cta="secondary" className={styles.outlineButton} href={contactUrl()}>Talk to Our Team</a></section>
+  <section className={`${faqStyles.faq} ${styles.publisherFaq}`} aria-labelledby="publisher-faq-title"><h2 id="publisher-faq-title">Frequently Asked Questions</h2><div className={faqStyles.questions}>{questions.map(([question,answer])=><details key={question}><summary>{question}<span aria-hidden="true" /></summary><p>{answer}</p></details>)}</div><div className={faqStyles.faqActions}><a data-cta="secondary" className={styles.outlineButton} href={contactUrl()}>Talk to Our Team</a></div></section>
  </MarketFooter>
  </div>;
 }

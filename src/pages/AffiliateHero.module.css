@@ -116,6 +116,7 @@
 
 /* Float individual channel labels while keeping the illustration still. */
 :global(#affiliate-marketing-main) .hero .visual.visual { animation:none; }
+:global(#affiliate-marketing-main) > .hero.hero { margin-bottom:0; }
 @media(prefers-reduced-motion:no-preference) {
  .visual > .channel { animation:channelFloat 6s ease-in-out infinite; }
  .visual > .partners { animation-delay:-1s; }

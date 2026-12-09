@@ -62,7 +62,7 @@ export default function SocialMediaMarketing() {
   useEffect(() => { const previous = document.title; document.title = 'Social Media Marketing | Leads Garage'; return () => { document.title = previous; }; }, []);
   return <div className={`${styles.page} ${assets.page} ${screen.page}`}>
     <ScreenFrames>
-      <section className={`${styles.hero} ${styles.socialHero} ${screen.socialHero}`} aria-labelledby="social-title">
+      <section data-list-hero className={`${styles.hero} ${styles.socialHero} ${screen.socialHero}`} aria-labelledby="social-title">
         <div className={screen.heroContent}>
           <span className={screen.socialBadge}>Social Media Marketing</span>
           <h1 id="social-title">
@@ -104,7 +104,7 @@ export default function SocialMediaMarketing() {
         </div>
         <p className={screen.railHint}>Swipe to explore the benefits</p>
       </section>
-      <section className={`${screen.servicesSection} ${screen.services}`} aria-labelledby="social-services-title">
+      <section data-spacing-composition className={`${screen.servicesSection} ${screen.services}`} aria-labelledby="social-services-title">
         <div className={screen.orbitCenter}>
           <h2 id="social-services-title" className={screen.orbitHeading}>
             <span>Everything You Need to Build a</span>

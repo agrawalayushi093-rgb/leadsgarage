@@ -313,11 +313,22 @@
 .processTrack::-webkit-scrollbar {
   display: none;
 }
+.processSection[data-process-pinned] {
+ height:calc(var(--process-frame-height) + var(--process-travel));
+ min-height:0; padding-block:0; margin-block:32px;
+}
+[data-process-pinned] .processFrame {
+ position:sticky; top:var(--process-pin-top); height:var(--process-frame-height);
+ display:flex; flex-direction:column; justify-content:center;
+}
+[data-process-pinned] .processTrack { overflow-x:hidden; overflow-y:hidden; scroll-behavior:auto; touch-action:pan-y; flex-shrink:0; }
 
 @media(max-width:767px) {
  .processTrack { overflow:visible; scroll-snap-type:none; touch-action:pan-y; }
  .processTrack .processCard { flex:0 0 100%; width:100%; min-height:360px; cursor:default; }
  .processTrack .processCard[data-selected="false"] { display:none; }
+ [data-process-pinned] .processTrack .processCard,
+ [data-process-pinned] .processTrack .processCard[data-selected="false"] { display:block; flex:0 0 100%; width:100%; }
  .processArrows span { font-size:14px; color:#64748b; font-variant-numeric:tabular-nums; }
 }
 

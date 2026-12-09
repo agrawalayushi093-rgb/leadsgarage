@@ -22,6 +22,11 @@
 .orbits i { position:absolute; top:50%; left:50%; width:100%; aspect-ratio:1; transform:translate(-50%,-50%); border:1px solid #ffffff24; border-radius:50%; }
 .orbits i:nth-child(2) { width:87%; }.orbits i:nth-child(3) { width:74%; }.orbits i:nth-child(4) { width:61%; }
 .requirements { position:relative; isolation:isolate; padding:clamp(70px,7.5vw,145px) 0 clamp(70px,7vw,130px); margin-bottom:clamp(70px,7vw,130px); }
+:global(#affiliate-marketing-main) > .requirements {
+ min-height:0;
+ padding-block:clamp(40px,4vw,64px) !important;
+ margin-block:0;
+}
 .requirements::before { content:''; position:absolute; z-index:-1; inset:20% 0 0; pointer-events:none; background:linear-gradient(transparent 60%,#fff 100%),radial-gradient(ellipse 60% 105% at 50% 0%,#fff 99.7%,transparent),radial-gradient(ellipse 67% 115% at 50% 0%,#f0f6ff 99.7%,#cbdffc); }
 .requirements h2,.industries > h2 { text-align:center; margin-bottom:clamp(35px,3.8vw,72px); }
 .requirementGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:30px; }

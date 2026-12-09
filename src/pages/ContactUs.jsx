@@ -29,7 +29,7 @@ export default function ContactUs() {
  };
  return <div className={styles.page}>
   <main id="contact-us-main">
-   <section className={styles.hero} aria-labelledby="contact-title">
+   <section data-list-hero className={styles.hero} aria-labelledby="contact-title">
     <a className={styles.specialist} href="#contact-form">Connect with our Specialist <ArrowRight size={17}/></a>
     <div className={styles.heroCopy}>
      <h1 id="contact-title">Let’s Build<br/>Something That<br/>Performs.</h1>

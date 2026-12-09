@@ -1,15 +1,15 @@
 import TypingHighlight from '../components/TypingHighlight';
 import usePageScroll from '../hooks/usePageScroll';
-import useHorizontalWheel from '../hooks/useHorizontalWheel';
 import usePinnedStrengths from '../hooks/usePinnedStrengths';
 import usePinnedCapabilities from '../hooks/usePinnedCapabilities';
+import usePinnedProcess from '../hooks/usePinnedProcess';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Calculator, Smartphone, Workflow, Database } from 'lucide-react';
-import Footer from '../components/Footer';
-import { FloatingIcons } from '../components/PartnershipSections';
+import { SiteFooter } from '../components/PartnershipSections';
 import { publicAsset } from '../utils/publicAsset';
 import shared from '../components/PartnershipPage.module.css';
 import styles from './WebDevelopment.module.css';
+import closingStyles from './EmailSms.module.css';
 
 const capabilities = [
   [Calculator, 'Web Applications', '#00ba91'],
@@ -47,11 +47,13 @@ export default function WebDevelopment() {
   const capabilitiesFrame = useRef(null);
   usePinnedCapabilities(capabilitiesSection, capabilitiesFrame);
   const processTrackRef = useRef(null);
+  const processSectionRef = useRef(null);
+  const processFrameRef = useRef(null);
   const [processIndex, setProcessIndex] = useState(0);
+  const navigatePinnedProcess = usePinnedProcess(processSectionRef, processFrameRef, processTrackRef, processSteps.length, setProcessIndex);
   const processSwipe = useRef(null);
-  const cancelProcessWheel = useHorizontalWheel(processTrackRef, {speed:.7});
   const scrollProcess = direction => {
-    cancelProcessWheel();
+    if (navigatePinnedProcess(direction)) return;
     if (matchMedia('(max-width:767px)').matches) {
       setProcessIndex(index => Math.max(0, Math.min(processSteps.length - 1, index + direction)));
       return;
@@ -124,7 +126,7 @@ export default function WebDevelopment() {
   }, []);
   return <div className={`${shared.page} ${styles.page}`}>
     <main id="web-development-main">
-      <section className={`${shared.hero} ${styles.hero}`} data-page-hero aria-labelledby="web-title">
+      <section data-list-hero className={`${shared.hero} ${styles.hero}`} data-page-hero aria-labelledby="web-title">
         <a className={`${shared.specialist} ${styles.specialist}`} href="#contact">Connect with our Specialist <ArrowRight size={14} /></a>
         <div className={shared.heroCopy}>
           <span className={shared.eyebrow}>Web Development</span>
@@ -179,7 +181,8 @@ export default function WebDevelopment() {
         </section>
       </div>
 
-      <section className={styles.processSection} aria-labelledby="process-title">
+      <section ref={processSectionRef} data-native-page-scroll className={styles.processSection} aria-labelledby="process-title">
+       <div ref={processFrameRef} className={styles.processFrame}>
         <div className={styles.processHeader}>
           <h2 id="process-title">Our Development Process</h2>
         </div>
@@ -218,17 +221,12 @@ export default function WebDevelopment() {
           <span aria-live="polite">{String(processIndex + 1).padStart(2,'0')} / 06</span>
           <button type="button" aria-label="Next development step" disabled={processIndex === processSteps.length - 1} onClick={() => scrollProcess(1)}><ArrowRight size={20} /></button>
         </nav>
+       </div>
       </section>
     </main>
 
-    <div className={`${shared.footerShell} ${styles.footer}`}>
-      <section className={`${shared.closingCta} ${styles.cta}`} aria-labelledby="web-cta-title">
-        <FloatingIcons />
-        <h2 id="web-cta-title">Unlock the Power of<br />Digital Solutions</h2>
-        <p>Let's discuss how we can help your business reach new heights</p>
-        <a data-cta="brand" href="#contact" className={styles.connect}>Let’s connect <span><ArrowRight size={20} /></span></a>
-      </section>
-      <Footer page="webDevelopment" />
+    <div className={closingStyles.closing}>
+      <SiteFooter page="webDevelopment" title={<>Unlock the Power of<br />Digital Solutions</>} description="Let's discuss how we can help your business reach new heights" buttonText="Let’s connect" />
     </div>
     
   </div>;

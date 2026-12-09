@@ -1,8 +1,9 @@
 import { publicAsset } from '../utils/publicAsset';
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion, useMotionValueEvent } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring, useReducedMotion, useMotionValueEvent } from 'framer-motion';
 
 import styles from './ServicesShowcase.module.css';
+import useMobileStepScroll from '../hooks/useMobileStepScroll';
 
 const services = [
   { id: 'affiliate', title: 'Affiliate Marketing', lead: 'Affiliate', rest: 'Marketing', icon: 'Paper_Plane.png', image: 'Group 40135.png', color: '#6ba5ff', description: 'Performance-driven affiliate programs that help you acquire quality customers and scale faster.' },
@@ -78,7 +79,7 @@ export default function ServicesShowcase() {
     return () => { observer.disconnect(); animations.forEach(animation => animation.cancel()); };
   }, [reducedMotion]);
 
-  const selectService = useCallback(index => {
+  const selectService = useCallback((index, smooth = false) => {
     clearTimeout(menuTimer.current);
     setMenuTransition(true);
     menuTimer.current = setTimeout(() => setMenuTransition(false), 500);
@@ -87,8 +88,9 @@ export default function ServicesShowcase() {
     const distance = track.offsetHeight - window.innerHeight;
     const destination = top + distance * ((index + 0.8) / 6);
     // Explicit menu navigation moves directly within the pinned frame. Wheel/touch stay native.
-    window.scrollTo({top:destination,behavior:'instant'});
-  }, []);
+    window.scrollTo({top:destination,behavior:smooth && !reducedMotion ? 'smooth' : 'instant'});
+  }, [reducedMotion]);
+  useMobileStepScroll(trackRef, activeRef, services.length, selectService, '--sticky-top', true);
 
   return (
     <section data-native-page-scroll id="services" ref={trackRef} className={styles.section} aria-labelledby="services-heading">
@@ -127,13 +129,14 @@ function ServiceMenuItem({ item, index, phase, active, onSelect, reducedMotion }
 
 function ServiceHeading({ service, index, phase, reducedMotion }) {
   const reveal = useTransform(phase, [index + 0.14, index + 0.76], [0, 1]);
+  const smoothReveal = useSpring(reveal, {stiffness:65, damping:22, mass:1});
 
   const words = service.title.split(' ');
   return (
     <h3 id={`heading-${service.id}`} aria-label={service.title} style={{ '--heading-ink': '#ffffff', '--heading-muted': '#ffffff33' }}>
       {words.map((word, wordIndex) => (
         <React.Fragment key={wordIndex}>
-          <HighlightWord word={word} index={wordIndex} count={words.length} progress={reveal} reducedMotion={reducedMotion} />
+          <HighlightWord word={word} index={wordIndex} count={words.length} progress={smoothReveal} reducedMotion={reducedMotion} />
           {wordIndex < words.length - 1 ? ' ' : null}
         </React.Fragment>
       ))}
