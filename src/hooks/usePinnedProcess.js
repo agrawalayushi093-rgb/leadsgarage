@@ -7,10 +7,7 @@ export default function usePinnedProcess(sectionRef, frameRef, trackRef, count, 
  const navigate = useCallback(direction => {
   const m = metrics.current, section = sectionRef.current;
   if (!m || !section) return false;
-  const start = scrollY + section.getBoundingClientRect().top - m.top;
-  const progress = Math.max(0, Math.min(1, (scrollY - start) / m.distance));
-  const index = Math.max(0, Math.min(count - 1, Math.round(progress * (count - 1)) + direction));
-  window.scrollTo({top:start + m.distance * index / (count - 1),behavior:'smooth'});
+  m.moveStep(direction);
   return true;
  }, [sectionRef, count]);
  useLayoutEffect(() => {
@@ -18,39 +15,72 @@ export default function usePinnedProcess(sectionRef, frameRef, trackRef, count, 
   if (!section || !frame || !track) return;
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   let paintId = 0, layoutId = 0, disposed = false, lastIndex = -1;
-  let wheelFrame = 0, wheelTarget = 0, wheelPosition = 0, wheelTime = 0, lastWheelY = 0;
-  const stopWheel = () => { cancelAnimationFrame(wheelFrame); wheelFrame = 0; wheelTime = 0; };
+  let railPosition = track.scrollLeft, paintTime = 0;
+  let wheelFrame = 0, wheelTarget = 0, wheelFrom = 0, wheelStart = 0, lastWheelY = 0, requestedIndex = null;
+  let lastGesture = -Infinity, gestureClaimed = false, gestureDistance = 0, touch = null;
+  const stopWheel = () => { cancelAnimationFrame(wheelFrame); wheelFrame = 0; requestedIndex = null; };
   const animateWheel = time => {
-   const elapsed = Math.min(40, wheelTime ? time - wheelTime : 16.67);
-   wheelTime = time;
-   const diff = wheelTarget - wheelPosition;
-   wheelPosition = Math.abs(diff) < .5 ? wheelTarget : wheelPosition + diff * (1 - Math.exp(-elapsed / 95));
-   window.scrollTo({top:wheelPosition,behavior:'instant'});
+   const progress = Math.max(0,Math.min(1,(time - wheelStart) / 700));
+   const eased = progress < .5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+   window.scrollTo({top:wheelFrom + (wheelTarget - wheelFrom) * eased,behavior:'instant'});
    lastWheelY = scrollY;
-   if (wheelPosition !== wheelTarget) wheelFrame = requestAnimationFrame(animateWheel);
-   else { wheelFrame = 0; wheelTime = 0; }
+   if (progress < 1) wheelFrame = requestAnimationFrame(animateWheel);
+   else { wheelFrame = 0; requestedIndex = null; }
+  };
+  const moveStep = direction => {
+   const m = metrics.current;
+   if (!m) return;
+   const index = requestedIndex ?? Math.round(railPosition / m.overflow * (count - 1));
+   const next = index + direction;
+   const start = scrollY + section.getBoundingClientRect().top - m.top;
+   const destination = next < 0 ? start - 160 : next >= count ? start + m.distance + 160 : start + m.distance * next / (count - 1);
+   cancelAnimationFrame(wheelFrame);
+   requestedIndex = Math.max(0,Math.min(count - 1,next));
+   wheelFrom = lastWheelY = scrollY;
+   wheelTarget = Math.max(0,Math.min(document.documentElement.scrollHeight - innerHeight,destination));
+   wheelStart = performance.now();
+   wheelFrame = requestAnimationFrame(animateWheel);
   };
   const wheel = event => {
    if (event.ctrlKey || event.metaKey || event.defaultPrevented) return;
-   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) { stopWheel(); return; }
+   if (!metrics.current) {
+    const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    const delta = (horizontal ? event.deltaX : event.deltaY) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? track.clientWidth : 1);
+    const max = track.scrollWidth - track.clientWidth;
+    if (!delta || max <= 1 || (delta < 0 && track.scrollLeft <= 1) || (delta > 0 && track.scrollLeft >= max - 1)) return;
+    event.preventDefault(); event.stopPropagation();
+    track.scrollTo({left:Math.max(0,Math.min(max,track.scrollLeft + delta)),behavior:reduced.matches ? 'instant' : 'smooth'});
+    return;
+   }
    const m = metrics.current, rect = section.getBoundingClientRect();
    if (!m || rect.top > m.top + 2 || rect.bottom < innerHeight - 24) return;
    event.preventDefault(); event.stopPropagation();
-   if (!wheelFrame) wheelTarget = wheelPosition = lastWheelY = scrollY;
-   const delta = event.deltaX * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? track.clientWidth : 1) * m.distance / m.overflow;
-   if (Math.sign(wheelTarget - wheelPosition) !== Math.sign(delta)) wheelTarget = wheelPosition;
-   const max = Math.max(0,document.documentElement.scrollHeight - innerHeight);
-   wheelTarget = Math.max(0,Math.min(max,Math.max(wheelPosition - innerHeight,Math.min(wheelPosition + innerHeight,wheelTarget + delta))));
-   if (!wheelFrame) wheelFrame = requestAnimationFrame(animateWheel);
+   const now = performance.now();
+   if (now - lastGesture > 220) { gestureClaimed = false; gestureDistance = 0; }
+   lastGesture = now;
+   if (gestureClaimed) return;
+   const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+   gestureDistance += delta * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+   if (Math.abs(gestureDistance) < 4) return;
+   gestureClaimed = true;
+   moveStep(Math.sign(gestureDistance));
   };
-  const paint = () => {
+  const paint = (time = performance.now()) => {
    paintId = 0;
    const m = metrics.current;
    if (!m) return;
    const progress = Math.max(0, Math.min(1, (m.top - section.getBoundingClientRect().top) / m.distance));
-   track.scrollTo({left:m.overflow * progress,behavior:'instant'});
-   const index = Math.round(progress * (count - 1));
+   const target = m.overflow * progress;
+   const elapsed = Math.min(40,paintTime ? time - paintTime : 16.67);
+   paintTime = time;
+   // Ease the rail itself; the selected number follows the card's displayed position.
+   railPosition = progress === 0 || progress === 1 || Math.abs(target - railPosition) < .5
+    ? target : railPosition + (target - railPosition) * (1 - Math.exp(-elapsed / 100));
+   track.scrollTo({left:railPosition,behavior:'instant'});
+   const index = Math.round(railPosition / m.overflow * (count - 1));
    if (index !== lastIndex) { lastIndex = index; changeRef.current(index); }
+   if (railPosition !== target) paintId = requestAnimationFrame(paint);
+   else paintTime = 0;
   };
   const reset = () => {
    stopWheel();
@@ -58,6 +88,7 @@ export default function usePinnedProcess(sectionRef, frameRef, trackRef, count, 
    section.removeAttribute('data-process-pinned');
    ['--process-pin-top','--process-frame-height','--process-travel'].forEach(name => section.style.removeProperty(name));
    track.scrollTo({left:0,behavior:'instant'});
+   railPosition = 0; paintTime = 0;
   };
   const layout = () => {
    layoutId = 0;
@@ -68,16 +99,19 @@ export default function usePinnedProcess(sectionRef, frameRef, trackRef, count, 
    // Reveal the full rail before measuring the mobile overflow and frame height.
    section.setAttribute('data-process-pinned','');
    section.style.setProperty('--process-pin-top', `${top}px`);
-   const contentHeight = [...frame.children].reduce((total,e)=>total + e.getBoundingClientRect().height,0) + 28;
-   if (contentHeight > height || height < 380) { reset(); return; }
+   const contentHeight = [...frame.children].reduce((total,e)=>{
+    const style = getComputedStyle(e);
+    return total + e.getBoundingClientRect().height + (parseFloat(style.marginTop) || 0) + (parseFloat(style.marginBottom) || 0);
+   },0) + 8;
+   if (contentHeight > height || height < 300) { reset(); return; }
    const overflow = Math.max(0, track.scrollWidth - track.clientWidth);
    if (overflow < 1) { reset(); return; }
    const step = track.firstElementChild.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).gap) || 0);
    const transitions = Math.max(1, overflow / step);
-   const distance = Math.max(overflow, transitions * Math.max(480, innerHeight * .7));
+   const distance = Math.max(overflow, transitions * Math.max(640, innerHeight));
    section.style.setProperty('--process-frame-height', `${height}px`);
    section.style.setProperty('--process-travel', `${distance}px`);
-   metrics.current = {top, distance, overflow};
+   metrics.current = {top, distance, overflow, moveStep};
    paint();
   };
   const requestLayout = () => { if (!disposed && !layoutId) layoutId = requestAnimationFrame(layout); };
@@ -85,11 +119,28 @@ export default function usePinnedProcess(sectionRef, frameRef, trackRef, count, 
    if (wheelFrame && Math.abs(scrollY - lastWheelY) > 4) stopWheel();
    if (metrics.current && !paintId) paintId = requestAnimationFrame(paint);
   };
+  const touchStart = event => {
+   const m = metrics.current, r = section.getBoundingClientRect();
+   touch = m && r.top <= m.top + 2 && r.bottom >= innerHeight - 24 && event.touches.length === 1
+    ? {x:event.touches[0].clientX,y:event.touches[0].clientY,dy:0} : null;
+  };
+  const touchMove = event => {
+   if (!touch || event.touches.length !== 1) return;
+   const dx = event.touches[0].clientX - touch.x, dy = event.touches[0].clientY - touch.y;
+   if (Math.abs(dy) < 10 || Math.abs(dx) >= Math.abs(dy)) return;
+   const index = Math.round(railPosition / metrics.current.overflow * (count - 1));
+   if ((index === 0 && dy > 0) || (index === count - 1 && dy < 0)) return;
+   event.preventDefault(); touch.dy = dy;
+  };
+  const touchEnd = () => { const gesture = touch; touch = null; if (gesture && Math.abs(gesture.dy) >= 32) moveStep(gesture.dy < 0 ? 1 : -1); };
+  const touchCancel = () => { touch = null; };
   const observer = new ResizeObserver(requestLayout);
   observer.observe(track); observer.observe(frame.firstElementChild);
   const nav = document.querySelector('.site-header-spacer'); if (nav) observer.observe(nav);
   window.addEventListener('scroll',scroll,{passive:true});
   frame.addEventListener('wheel',wheel,{passive:false});
+  frame.addEventListener('touchstart',touchStart,{passive:true}); frame.addEventListener('touchmove',touchMove,{passive:false});
+  frame.addEventListener('touchend',touchEnd,{passive:true}); frame.addEventListener('touchcancel',touchCancel,{passive:true});
   window.addEventListener('pointerdown',stopWheel,{passive:true});
   window.addEventListener('touchstart',stopWheel,{passive:true});
   window.addEventListener('resize',requestLayout);
@@ -100,6 +151,7 @@ export default function usePinnedProcess(sectionRef, frameRef, trackRef, count, 
    disposed = true; observer.disconnect(); cancelAnimationFrame(paintId); cancelAnimationFrame(layoutId); reset();
    window.removeEventListener('scroll',scroll); window.removeEventListener('resize',requestLayout);
    frame.removeEventListener('wheel',wheel); window.removeEventListener('pointerdown',stopWheel); window.removeEventListener('touchstart',stopWheel);
+   frame.removeEventListener('touchstart',touchStart); frame.removeEventListener('touchmove',touchMove); frame.removeEventListener('touchend',touchEnd); frame.removeEventListener('touchcancel',touchCancel);
    reduced.removeEventListener('change',requestLayout);
   };
  }, [sectionRef, frameRef, trackRef, count]);

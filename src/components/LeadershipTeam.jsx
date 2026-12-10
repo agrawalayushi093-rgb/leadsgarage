@@ -60,7 +60,7 @@ export default function LeadershipTeam() {
               onPointerDown={(event) => { lastPointerType.current = event.pointerType; }}
               onPointerEnter={(event) => { if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover)').matches) setHoveredLeader(leader.name); }}
               onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHoveredLeader(null); }}
-              onFocus={() => { if (window.matchMedia('(hover: hover)').matches) setHoveredLeader(leader.name); }}
+              onFocus={() => setHoveredLeader(leader.name)}
               onClick={(event) => {
                 if (event.target.closest('a')) return;
                 if (lastPointerType.current === 'touch' || lastPointerType.current === 'pen' || !window.matchMedia('(hover: hover)').matches) {

@@ -313,6 +313,18 @@
 .processTrack::-webkit-scrollbar {
   display: none;
 }
+@media(max-height:740px) {
+ [data-process-pinned] .processHeader { margin-bottom:16px; }
+ [data-process-pinned] .processHeader h2 { font-size:clamp(22px,4.2svh,30px); }
+ [data-process-pinned] .processTrack { padding:10px 4px 18px; }
+ [data-process-pinned] .processTrack .processCard { min-height:270px; padding:18px 20px 88px; }
+ [data-process-pinned] .processStepNumber { width:34px; height:34px; font-size:14px; margin-bottom:12px; }
+ [data-process-pinned] .processCard h3 { font-size:19px; line-height:1.25; }
+ [data-process-pinned] .processCard p { font-size:13px; line-height:1.5; margin-top:8px; }
+ [data-process-pinned] .processStepArt { width:min(52%,120px); }
+ .processArrows { display:flex; justify-content:flex-end; margin-top:8px; }
+ .processArrows button { width:36px; height:36px; }
+}
 .processSection[data-process-pinned] {
  height:calc(var(--process-frame-height) + var(--process-travel));
  min-height:0; padding-block:0; margin-block:32px;
@@ -348,11 +360,12 @@
   text-align: left;
   box-sizing: border-box;
   cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+  transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease !important;
 }
 
-.processCard:hover {
+.processCard:hover,.processCard[data-selected="true"] {
   transform: translateY(-4px) !important;
+  border-color:#b8cdf9;
   box-shadow: 0 20px 42px rgba(16, 40, 95, 0.12), 0 4px 12px rgba(16, 40, 95, 0.05) !important;
 }
 
@@ -371,7 +384,7 @@
   transition: background 0.25s ease, color 0.25s ease;
 }
 
-.processCard:first-child .processStepNumber {
+.processCard[data-selected="true"] .processStepNumber {
   background: #1b56d9 !important;
   color: #ffffff !important;
 }

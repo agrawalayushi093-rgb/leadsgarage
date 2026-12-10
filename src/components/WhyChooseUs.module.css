@@ -85,7 +85,7 @@
  :global(#solutions).section { height: auto; }
  :global(#solutions).section > :global(.why-rail) { height: auto; }
  .stage { position: relative; top: auto; height: auto; }
- :global(#solutions) .stack.stack { overflow: visible; clip-path: none; }
+ :global(#solutions) .stack.stack { overflow: clip; clip-path: none; }
  .flow { position: relative; transform: none; margin-bottom: 24px !important; will-change: auto; }
  .item { height: auto; }
  :global(#solutions) .item :global(.solution-surface) { height: auto; aspect-ratio: 2.28; will-change: auto; }

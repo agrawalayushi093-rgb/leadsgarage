@@ -7,7 +7,7 @@ export default function useSitePolish(page, ready) {
     root.dataset.sitePage = page;
     if (!ready) return () => { delete root.dataset.sitePage; };
     // Static sections follow their content; scroll stories keep their measured travel.
-    const spacingSections = ['home', 'partnerApplication'].includes(page) ? [] :
+    const spacingSections = ['home', 'partnerApplication', 'publisherApplication', 'advertiserApplication'].includes(page) ? [] :
       [...document.querySelectorAll('main section')].filter(section =>
         !section.parentElement.closest('section, [data-polish-static], .pin-spacer') &&
         !section.querySelector('h1') &&
@@ -25,16 +25,23 @@ export default function useSitePolish(page, ready) {
     });
     const cards = [...document.querySelectorAll('[data-polish-card]')].filter(el => !el.closest(excluded));
     cards.forEach(card => card.querySelectorAll('p').forEach(copy => copy.setAttribute('data-polish-copy', '')));
-    const elements = [...headings, ...cards];
+    // Animate supporting copy with its heading, without doubling card animations.
+    const copies = [...document.querySelectorAll('[data-polish-copy]')].filter(el =>
+      !el.closest(excluded) && !el.closest('[data-polish-card]')
+    );
+    const elements = [...new Set([...headings, ...copies, ...cards])];
     const observer = new IntersectionObserver(entries => {
       entries.forEach(({ target, isIntersecting }) => {
         if (!isIntersecting) return;
         observer.unobserve(target);
         if (reduced.matches || !target.animate || target.getAnimations().length) return;
+        const siblings = cards.includes(target)
+          ? [...target.parentElement.children].filter(el => cards.includes(el)) : [];
+        const delay = copies.includes(target) ? 60 : Math.min(3, Math.max(0, siblings.indexOf(target))) * 45;
         const animation = target.animate([
-          { opacity: .5, translate: '0 14px' },
+          { opacity: .65, translate: '0 12px' },
           { opacity: 1, translate: '0 0' },
-        ], { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)' });
+        ], { duration: 520, delay, easing: 'cubic-bezier(.22,1,.36,1)' });
         animations.add(animation);
         animation.finished.then(() => animations.delete(animation), () => animations.delete(animation));
       });

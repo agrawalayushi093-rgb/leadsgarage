@@ -165,9 +165,30 @@ html[data-site-page] [data-polish-copy] {
   text-wrap:pretty;
 }
 html[data-site-page] [data-polish-card] { transition:border-color .22s ease,box-shadow .22s ease; }
+html[data-site-page] :is([data-polish-heading],[data-polish-copy],[data-polish-card] h3) { overflow-wrap:break-word; }
+html[data-site-page] [data-polish-card] h3 { text-wrap:balance; }
+/* Give keyboard users the same card feedback as pointer users. */
+html[data-site-page] [data-polish-card]:focus-within {
+  border-color:#b4c9f2;
+  box-shadow:0 14px 30px -12px #183c7338;
+}
+html[data-site-page] :is(input,textarea,select) {
+  transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease;
+  accent-color:var(--site-accent);
+}
+html[data-site-page] :is(input,textarea,select):not(:disabled):focus {
+  border-color:var(--site-focus) !important;
+  box-shadow:0 0 0 4px #276de51a;
+}
+html[data-site-page] :is(input,textarea,select)[aria-invalid="true"] { border-color:#c83b4d; }
+html[data-site-page] :is(button,[data-cta]):disabled,
+html[data-site-page] [data-cta][aria-disabled="true"] { opacity:.5; box-shadow:none !important; }
+html[data-site-page] details > summary:focus-visible { outline-offset:-4px !important; }
+html[data-site-page] :is(button,a[data-cta]):not(:disabled):active { filter:brightness(.96); }
 html[data-site-page] :is(button[aria-pressed="true"],button[aria-current="true"]) { outline:2px solid #5488ef; outline-offset:2px; }
 @media(hover:hover) and (pointer:fine) {
-  html[data-site-page] [data-cta]:hover { filter:brightness(1.04); box-shadow:0 10px 20px -7px #14357280 !important; }
+  html[data-site-page] [data-cta]:not(:disabled):not([aria-disabled="true"]):hover { filter:brightness(1.04); box-shadow:0 10px 20px -7px #14357280 !important; }
+  html[data-site-page] :is(input,textarea,select):not(:disabled):not(:focus-visible):hover { border-color:#a9bee8; }
   html[data-site-page] [data-polish-card]:hover { border-color:#b4c9f2; box-shadow:0 14px 30px -12px #183c7338; }
   html[data-site-page] footer a:not([data-cta]):hover { text-decoration:underline; text-underline-offset:4px; }
   html[data-site-page] button:not([data-cta]):not(:disabled):hover { filter:brightness(1.04); }
@@ -180,5 +201,5 @@ html[data-site-page] :is(button[aria-pressed="true"],button[aria-current="true"]
   html[data-site-page] textarea { font-size:16px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  html[data-site-page] [data-cta],html[data-site-page] [data-polish-card] { transition:none !important; }
+  html[data-site-page] :is([data-cta],[data-polish-card],input,textarea,select) { transition:none !important; }
 }

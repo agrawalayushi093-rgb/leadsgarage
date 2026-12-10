@@ -42,3 +42,82 @@
 .mobileHelp { display:none; }
 @media(max-width:850px) { .mobileHelp { display:block; grid-column:1; grid-row:3; margin:0; padding:4px 16px 0; text-align:center; color:#63738f; font-size:14px; line-height:1.7; }.mobileHelp a { display:block; color:#245fe5; font-weight:600; } }
 @media(max-width:600px) { .progress a { font-size:12px; } }
+
+/* Publisher application follows the compact, six-section reference. */
+.publisherLayout { max-width:1200px; grid-template-columns:minmax(0,3.05fr) minmax(250px,1fr); gap:24px 28px; }
+.publisherLayout .card { padding:clamp(26px,2.2vw,42px); }
+.publisherLayout .sectionHeading { gap:18px; margin-bottom:34px; }
+.publisherLayout .sectionHeading>span { width:44px; height:44px; font-size:14px; border-radius:14px; }
+.publisherLayout .sectionHeading h2 { font-size:clamp(24px,1.45vw,28px); }
+.publisherLayout .sectionHeading p { font-size:14px; margin-top:9px; }
+.publisherLayout .field label { font-size:14px; margin-bottom:10px; }
+.publisherLayout .field :is(input,select,textarea) { font-size:16px; min-height:50px; padding:13px 15px; border-radius:11px; }
+.publisherLayout .field textarea { min-height:100px; }
+.publisherLayout .progress { padding:32px; }
+.publisherLayout .progress a { font-size:14px; gap:12px; }
+.publisherLayout .progress a>span { width:34px; height:34px; font-size:14px; }
+.publisherLayout .progress li+li::before { left:17px; }
+.publisherLayout .help { padding:28px; }
+.publisherLayout .help h2 { font-size:24px; gap:14px; }
+.publisherLayout .help h2>span { width:48px; height:48px; border-radius:15px; }
+.publisherLayout .help p { font-size:14px; }
+.publisherLayout .safe { padding:24px; gap:16px; }
+.publisherLayout .safe p { font-size:12px; }
+.topProgress { grid-column:1/-1; padding:28px 5%; margin-bottom:18px; border:1px solid #e0e7f3; border-radius:26px; background:white; box-shadow:0 15px 36px -18px #1e38652b; }
+.topProgress ol { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:0; margin:0; }
+.topProgress li { flex:1; position:relative; }
+.topProgress li:not(:last-child)::after { content:''; position:absolute; left:70%; right:-8%; top:22px; height:1px; background:#dae3f4; }
+.topProgress a { display:inline-flex; gap:14px; align-items:center; color:#0c1838; font-size:17px; font-weight:650; text-decoration:none; }
+.topProgress a>span { display:grid; place-items:center; flex-shrink:0; width:44px; height:44px; background:#eaf0ff; border-radius:50%; color:#2054dc; }
+.topProgress a[aria-current="step"]>span { background:#2047c7; color:white; }
+.promotionHeading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:26px; }
+.promotionHeading .sectionHeading { flex:1; min-width:200px; margin:0; }
+.addProperty { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:10px 14px; font-size:13px; color:#174fe4; background:#f5f8ff; border:1px solid #c8d7fd; border-radius:12px; white-space:nowrap; }
+.properties { display:grid; gap:20px; }
+.property { min-width:0; border:1px solid #d6e2f9; border-radius:18px; background:#f8fbff; padding:24px; }
+.property>legend { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); }
+.propertyHeading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:24px; color:#334669; font-size:14px; }
+.propertyHeading>span { display:flex; gap:10px; align-items:center; }
+.propertyHeading b { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; background:#e8efff; font-size:12px; color:#1b50d7; }
+.propertyHeading button { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:6px; background:none; color:#9f3548; font-size:12px; }
+.propertyStatus { margin:12px 0 0; color:#6e7d98; font-size:12px; }
+.choices { min-width:0; border:0; padding:0; margin:0; }
+.choices legend { color:#334669; font-size:14px; font-weight:600; line-height:1.5; margin-bottom:14px; }
+.choices>div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+.choices label { display:flex; align-items:flex-start; gap:9px; color:#62728e; font-size:13px; line-height:1.55; cursor:pointer; }
+.choices input { flex-shrink:0; width:19px; height:19px; margin-top:1px; }
+.pageFooter { width:92.2%; max-width:1770px; margin:clamp(44px,5vw,90px) auto 0; padding-top:38px; border-top:1px solid #dce4f1; display:flex; flex-wrap:wrap; align-items:center; gap:24px 42px; }
+.footerBrand { color:#0c1838; text-decoration:none; font-size:27px; font-weight:750; letter-spacing:-.06em; }
+.footerBrand span { color:#16d68a; }
+.pageFooter p { flex:1; font-size:14px; color:#8795ae; }
+.pageFooter>a:last-child { color:#63738f; font-size:14px; }
+@media(hover:hover) and (pointer:fine) {
+ .addProperty:hover { background:#eaf0ff; border-color:#8faef4; }
+ .propertyHeading button:hover { color:#c52f4c; }
+ .topProgress a:hover { color:#245fe5; }
+}
+@media(max-width:850px) {
+ .publisherLayout { grid-template-columns:1fr; }
+ .publisherLayout .sidebar { display:none; }
+ .topProgress { margin-bottom:0; padding:22px; }
+ .topProgress a { font-size:14px; gap:9px; }
+ .topProgress li:not(:last-child)::after { display:none; }
+ .publisherLayout .submitRow>p { max-width:none; }
+ .publisherLayout .submitRow { flex-direction:column; align-items:stretch; }
+ .publisherLayout .submit { align-self:stretch; }
+}
+@media(max-width:600px) {
+ .publisherLayout { gap:22px; }
+ .publisherLayout .card { padding:26px 20px; }
+ .topProgress { padding:20px 10px; border-radius:22px; }
+ .topProgress ol { gap:6px; }
+ .topProgress a { flex-direction:column; font-size:12px; gap:8px; }
+ .topProgress a>span { width:36px; height:36px; font-size:14px; }
+ .topProgress li { text-align:center; }
+ .property { padding:20px 14px; }
+ .promotionHeading { gap:20px; }
+ .choices>div { gap:14px 12px; }
+ .choices input { width:21px; height:21px; }
+ .pageFooter { flex-direction:column; text-align:center; gap:18px; padding-top:28px; }
+ .pageFooter p { margin:0; font-size:12px; }
+}

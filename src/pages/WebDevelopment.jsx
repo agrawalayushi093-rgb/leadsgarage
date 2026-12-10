@@ -192,6 +192,11 @@ export default function WebDevelopment() {
           tabIndex={0}
           aria-label="Development process steps"
           data-native-scroll
+          onKeyDown={event => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+              event.preventDefault(); scrollProcess(event.key === 'ArrowRight' ? 1 : -1);
+            }
+          }}
           onPointerDown={event => { if (event.pointerType === 'touch') processSwipe.current = { x:event.clientX, y:event.clientY }; }}
           onPointerCancel={() => { processSwipe.current = null; }}
           onPointerUp={event => {
@@ -203,7 +208,7 @@ export default function WebDevelopment() {
           }}
         >
           {processSteps.map(([num, title, copy, image], index) => (
-            <article key={title} className={styles.processCard} data-selected={index === processIndex}>
+            <article key={title} className={styles.processCard} data-selected={index === processIndex} aria-current={index === processIndex ? 'step' : undefined}>
               <span className={styles.processStepNumber}>{num}</span>
               <h3>{title}</h3>
               <p>{copy}</p>

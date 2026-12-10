@@ -1,13 +1,14 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { publicAsset } from '../utils/publicAsset';
+import { pageUrl } from '../utils/pageRoutes';
 import styles from './AudienceSegments.module.css';
 
 const audiences = [
  { title:'Publisher?', description:"However you drive traffic, we’re here to help you grow. With valuable insight from our internal teams, as well as top publishers in every channel, we know how to make them work and scale.", compact:'Grow your traffic with valuable insights, top campaigns, and support built to help you scale.', image:'Frame 1000004723.png' },
  { title:'Advertiser?', description:'Get high-quality, intent-driven traffic that converts. Scale your customer acquisition and maximize ROI with LeadsGarage.', compact:'Reach high-intent customers, scale your acquisition, and maximize ROI with LeadsGarage.', image:'Frame 1000004724.png' },
 ];
-export default function AudienceSegments({ onOpenContact }) {
+export default function AudienceSegments() {
  const section = useRef(null);
  const [active, setActive] = useState(null);
  const timer = useRef(null);
@@ -52,7 +53,6 @@ export default function AudienceSegments({ onOpenContact }) {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   clearTimeout(timer.current); timer.current = setTimeout(() => setActive(index), 90);
  };
- const connect = () => { if (onOpenContact) onOpenContact(); else window.location.hash = 'team'; };
  return <section ref={section} id="audience" className={styles.section} aria-labelledby="audience-title">
   <div className={styles.curvesBack} aria-hidden="true"><span /><span /></div>
   <div className={styles.content}>
@@ -63,12 +63,12 @@ export default function AudienceSegments({ onOpenContact }) {
    <div className={styles.cards} onMouseLeave={() => { clearTimeout(timer.current); if (window.matchMedia('(hover: hover)').matches && !section.current.contains(document.activeElement)) setActive(null); }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setActive(null); }}>
     {audiences.map((card,index) => <article key={card.title} tabIndex={0} aria-label={`Explore ${card.title.replace('?','')}`} data-active={active === index} className={styles.card}
       onMouseEnter={() => enter(index)} onFocus={() => { clearTimeout(timer.current); setActive(index); }}
-      onClick={event => { if (!event.target.closest('button')) setActive(index); }}
+      onClick={event => { if (!event.target.closest('button,a')) setActive(index); }}
       onKeyDown={event => { if (event.target !== event.currentTarget) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setActive(active === index ? null : index); } if(event.key === 'Escape') setActive(null); }}>
      <div className={styles.copy}>
       <span className={styles.intro}>Are you a</span><h3>{card.title}</h3>
       <p className={styles.fullDescription}>{card.description}</p><p className={styles.compactDescription}>{card.compact}</p>
-      <button data-cta="brand" type="button" className={styles.connect} onClick={connect}>Let’s connect <ArrowRight size={19} aria-hidden="true" /></button>
+      <a data-cta="brand" className={styles.connect} href={pageUrl(index === 0 ? 'publisherApplication' : 'advertiserApplication')}>Let’s connect <ArrowRight size={19} aria-hidden="true" /></a>
      </div>
      <img className={`${styles.illustration} ${index === 1 ? styles.advertiserIllustration : ''}`} src={publicAsset(`/image/Home/${card.image}`)} alt="" decoding="async" />
     </article>)}

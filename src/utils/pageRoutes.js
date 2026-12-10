@@ -2,6 +2,8 @@
 export const pageRoutes = {
   home: '',
   partnerApplication: 'partner-application',
+  publisherApplication: 'publisher-application',
+  advertiserApplication: 'advertiser-application',
   buyers: 'partnerships/buyers',
   advertisers: 'partnerships/advertisers',
   inboundCalls: 'solutions/ppc',
@@ -27,7 +29,7 @@ export function pageUrl(page) {
 }
 
 export function navigationUrl(href, page) {
-  if (page === 'partnerApplication' && href.startsWith('#')) return `${pageUrl('home')}${href}`;
+  if (['partnerApplication','publisherApplication','advertiserApplication'].includes(page) && href.startsWith('#')) return `${pageUrl('home')}${href}`;
   if (href === '/contact-us' || href === '/contact') return pageUrl('contact');
   if (href === '/career') return pageUrl('career');
   if (href === '/publisher' || href === '/publishers') return pageUrl('publisher');
