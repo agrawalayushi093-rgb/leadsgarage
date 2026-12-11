@@ -248,6 +248,12 @@
 
 .publisherHero h1 strong { color:#70ffcd; }
 .publisherHero .providedPublisher { width:122%; margin-left:-18%; padding:clamp(50px,8dvh,78px) 0 clamp(28px,5dvh,54px); }
+@media(min-width:1101px) {
+ .publisherHero[data-desktop-list-hero] .providedPublisher>img {
+  max-height:calc(var(--desktop-hero-inner-height) - clamp(50px,8dvh,78px) - clamp(28px,5dvh,54px));
+  object-fit:contain;
+ }
+}
 .providedPublisher .visualBadge { width:30%; padding:clamp(12px,1vw,18px); max-width:none; min-height:60px; gap:10px; align-items:center; }
 .providedPublisher .visualBadge > span { min-width:0; }
 .providedPublisher .visualBadge strong { font-size:clamp(12px,.95vw,18px); line-height:1.25; }

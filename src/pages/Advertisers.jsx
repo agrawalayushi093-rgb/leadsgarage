@@ -65,7 +65,7 @@ export default function Advertisers() {
   }, []);
   return <div className={`${shared.page} ${styles.page}`}>
     <main id="advertisers-main">
-      <section className={`${shared.hero} ${styles.hero}`} data-page-hero aria-labelledby="advertisers-title">
+      <section className={`${shared.hero} ${styles.hero}`} data-page-hero data-desktop-list-hero aria-labelledby="advertisers-title">
         <a className={shared.specialist} href="#contact">Connect with our Specialist <ArrowRight size={18} /></a>
         <div className={shared.heroCopy}>
           <span className={shared.eyebrow}>ADVERTISERS</span>
@@ -78,6 +78,9 @@ export default function Advertisers() {
           <img className={`${styles.benefitCard} ${styles.optimisation}`} src={publicAsset('/image/Advertisers/Benefit card.png')} width="330" height="123" alt="Continuous Optimisation. We test and optimise every element to lower costs." />
           <img className={`${styles.benefitCard} ${styles.intent}`} src={publicAsset('/image/Advertisers/Benefit card (1).png')} width="295" height="123" alt="High-Intent Traffic. Reach users actively seeking your product or service." />
           <img className={`${styles.benefitCard} ${styles.safety}`} src={publicAsset('/image/Advertisers/Benefit card (2).png')} width="300" height="122" alt="Brand Safety. Advanced fraud prevention and strict quality checks." />
+          <div className={styles.mobileBenefits}>
+            {[[SlidersHorizontal,'Continuous Optimisation','We test and optimise every element to lower costs.'],[Target,'High-Intent Traffic','Reach users actively seeking your product or service.'],[ShieldCheck,'Brand Safety','Advanced fraud prevention and strict quality checks.']].map(([Icon,title,copy])=><div key={title}><span><Icon size={22}/></span><div><h3>{title}</h3><p>{copy}</p></div></div>)}
+          </div>
         </div>
       </section>
       <RequirementsSection className={styles.campaignGoals} title="Built Around Your Campaign Goals" items={goals} iconAssets={goalIcons} />

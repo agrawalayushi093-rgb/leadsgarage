@@ -1,5 +1,6 @@
 import { publicAsset } from '../utils/publicAsset';
 import React, { useEffect, useRef } from 'react';
+import useMobileStepScroll from '../hooks/useMobileStepScroll';
 
 
 import styles from './WhyChooseUs.module.css';
@@ -10,6 +11,14 @@ export default function WhyChooseUs() {
   const sectionRef = useRef(null);
   const cardsWrapperRef = useRef(null);
   const cardRefs = useRef([]);
+  const mobileMetrics = useRef(null), mobileIndex = useRef(0);
+  const selectMobileCard = index => {
+    const m=mobileMetrics.current;
+    if(!m) return;
+    const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.nav;
+    scrollTo({top:start+m.travel*Math.max(0,Math.min(4,index))/4.85,behavior:'smooth'});
+  };
+  useMobileStepScroll(sectionRef,mobileIndex,5,selectMobileCard,'--heading-top');
   cardRefs.current = [];
 
   const addToCardRefs = (el) => {
@@ -71,6 +80,7 @@ export default function WhyChooseUs() {
     let disposed = false;
 
     const paint = phase => {
+      if(innerWidth<=767) mobileIndex.current=Math.max(0,Math.min(transitions,Math.round(phase)));
       const closing = clamp((phase - transitions) / .5, 0, 1);
       flows.forEach((flow, index) => {
         const arrival = index === 0 ? 1 : clamp(phase - index + 1, 0, 1);
@@ -113,7 +123,7 @@ export default function WhyChooseUs() {
       const height = document.documentElement.clientHeight || innerHeight;
       const navbarBottom = document.querySelector('.site-header nav')?.getBoundingClientRect().bottom || 0;
       const nav = Math.min(height * .3, Math.max(clamp(innerWidth * .07, 68, 110), navbarBottom + 12));
-      const strip = clamp(height * .028, 12, 30);
+      const strip = innerWidth<=767 ? 0 : clamp(height * .028, 12, 30);
       const travel = Math.max(240, height * .62) * transitions + Math.max(160, height * .2);
       section.style.setProperty('--heading-top', `${nav}px`);
       section.style.setProperty('--frame-height', `${height}px`);
@@ -132,6 +142,7 @@ export default function WhyChooseUs() {
         incoming: deck.clientHeight + 180,
         deckHeight: deck.clientHeight,
       };
+      mobileMetrics.current=innerWidth<=767 ? metrics : null;
       target = clamp((nav - section.getBoundingClientRect().top) / metrics.travel, 0, 1) * duration;
       current = target;
       paint(current);
@@ -157,6 +168,7 @@ export default function WhyChooseUs() {
     layout();
     return () => {
       disposed = true;
+      mobileMetrics.current=null;
       cancelAnimationFrame(frame);
       cancelAnimationFrame(layoutFrame);
       observer.disconnect();

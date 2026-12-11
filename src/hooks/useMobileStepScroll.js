@@ -16,21 +16,29 @@ export default function useMobileStepScroll(sectionRef, activeRef, count, select
   const canMove = direction => direction < 0 ? activeRef.current > 0 : activeRef.current < count - 1;
   let touch = null, lastWheel = -Infinity, lastSelection = -Infinity, claimed = false, distance = 0;
   const start = event => {
-   touch = enabled() && pinned() && event.touches.length === 1
-    ? {x:event.touches[0].clientX,y:event.touches[0].clientY,index:activeRef.current,captured:false,dy:0} : null;
+   const rect=element.getBoundingClientRect();
+   touch = enabled() && rect.top<innerHeight-60 && rect.bottom>80 && event.touches.length === 1
+    ? {x:event.touches[0].clientX,y:event.touches[0].clientY,index:activeRef.current,captured:false,dy:0,startedPinned:pinned(),entering:false} : null;
   };
   const move = event => {
    if (!touch || event.touches.length !== 1) return;
    const dx = event.touches[0].clientX - touch.x, dy = event.touches[0].clientY - touch.y;
    if (Math.abs(dy) < 10 || Math.abs(dx) >= Math.abs(dy)) return;
+   if(!touch.startedPinned) {
+    const rect=element.getBoundingClientRect();
+    if(dy>=0 || rect.top>innerHeight*.75) return;
+    touch.entering=true; touch.captured=true; touch.dy=dy;
+    if(event.cancelable) event.preventDefault();
+    return;
+   }
    if (!canMove(dy < 0 ? 1 : -1)) return;
    touch.captured = true;
    touch.dy = dy;
-   event.preventDefault();
+   if(event.cancelable) event.preventDefault();
   };
   const end = () => {
    const gesture = touch; touch = null;
-   if (gesture?.captured && Math.abs(gesture.dy) >= 32) selectRef.current(gesture.index + (gesture.dy < 0 ? 1 : -1), true);
+   if (gesture?.captured && Math.abs(gesture.dy) >= 32) selectRef.current(gesture.entering ? 0 : gesture.index + (gesture.dy < 0 ? 1 : -1), true);
   };
   const cancel = () => { touch = null; };
   const wheel = event => {

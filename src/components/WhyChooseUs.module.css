@@ -122,3 +122,8 @@
  :global(#solutions) .item :global(.solution-copy) { padding:16px 18px 12px; }
  :global(#solutions) .item :global(.solution-copy) p { font-size:13px; }
 }
+
+@media(max-width:767px) and (prefers-reduced-motion:no-preference) {
+ :global(#solutions) .stack.stack { overflow:hidden; clip-path:none; border-radius:22px; }
+ :global(#solutions).section { margin-bottom:0; }
+}

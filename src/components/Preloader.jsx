@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Preloader({ onComplete }) {
   const [loading, setLoading] = useState(true);
+  const [mobile] = useState(() => matchMedia('(max-width:767px)').matches);
   const completed = useRef(false);
   const finish = useCallback(() => {
     if (completed.current) return;
@@ -34,9 +35,9 @@ export default function Preloader({ onComplete }) {
       role="dialog" aria-modal="true" aria-label="Leads Garage intro video"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: .35, ease: 'easeOut' } }}
-      className="fixed inset-0 z-[9999] overflow-hidden bg-black"
+      data-intro-overlay className="fixed inset-0 z-[9999] overflow-hidden bg-black"
     >
-      <video src={publicAsset("/image/load.mp4")} autoPlay muted playsInline preload="auto"
+      <video src={publicAsset(mobile ? '/image/load-mobile.mp4' : '/image/load.mp4')} autoPlay muted playsInline preload="auto"
         aria-label="Leads Garage introduction"
         className="absolute inset-0 block w-full h-full object-contain md:object-cover"
         onEnded={finish} onError={finish}

@@ -125,3 +125,7 @@
  .visual > .link { animation-delay:-4s; }
  .visual > .calls { animation-delay:-5s; }
 }
+
+@media(max-width:767px) {
+ :global(html[data-site-page="affiliateMarketing"]) :global(#root) :global(#affiliate-marketing-main) > .hero.hero { padding-top:82px !important; }
+}

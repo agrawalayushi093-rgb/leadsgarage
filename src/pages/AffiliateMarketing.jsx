@@ -2,6 +2,7 @@ import TypingHighlight from '../components/TypingHighlight';
 import heroStyles from './AffiliateHero.module.css';
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import usePageScroll from '../hooks/usePageScroll';
+import useMobileStepScroll from '../hooks/useMobileStepScroll';
 import { ArrowLeft, ArrowRight, ChartNoAxesCombined, Expand, Gauge, Handshake, Headphones, Link, Mail, MessageSquare, PhoneCall, ShieldCheck, SlidersHorizontal, Target, UsersRound, Zap } from 'lucide-react';
 import { RequirementsSection } from '../components/PartnershipSections';
 import DashboardCTA from '../components/DashboardCTA';
@@ -44,9 +45,13 @@ const reasonIcons = ['shield-check.png', 'target.png', 'gauge.png', 'chart-line.
 
 function ChannelShowcase() {
   const sectionRef = useRef(null), frameRef = useRef(null), viewportRef = useRef(null), trackRef = useRef(null);
+  const mobileMetrics=useRef(null), mobileIndex=useRef(0);
+  const selectMobileCard=index=>{const m=mobileMetrics.current;if(!m)return;const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.top;scrollTo({top:start+m.distance*Math.max(0,Math.min(5,index))/5.85,behavior:'smooth'});};
+  useMobileStepScroll(sectionRef,mobileIndex,6,selectMobileCard,'--channels-pin-top');
   useLayoutEffect(() => {
     const section = sectionRef.current, frame = frameRef.current, viewport = viewportRef.current, track = trackRef.current;
     const desktop = matchMedia('(min-width:768px) and (min-height:600px)');
+    const mobile = matchMedia('(max-width:767px)');
     const reduced = matchMedia('(prefers-reduced-motion:reduce)');
     const cards = [...track.children], transitions = cards.length - 1, duration = transitions + .85;
     let metrics = null, paintId = 0, layoutId = 0, disposed = false, current = 0, target = 0, previousTime = 0;
@@ -57,6 +62,7 @@ function ChannelShowcase() {
       previousTime = time;
       current += (target - current) * (1 - Math.exp(-elapsed / 40));
       if (Math.abs(target - current) < .0005) current = target;
+      if(mobile.matches) mobileIndex.current=Math.max(0,Math.min(transitions,Math.round(current)));
       const closing = Math.max(0, Math.min(1, (current - transitions) / .5));
       cards.forEach((card,index) => {
         const arrival = index === 0 ? 1 : Math.max(0, Math.min(1, current - index + 1));
@@ -69,6 +75,7 @@ function ChannelShowcase() {
     };
     const reset = () => {
       metrics = null;
+      mobileMetrics.current=null;
       section.removeAttribute('data-channels-pinned');
       ['--channels-pin-top','--channels-pin-height','--channels-distance','--channels-window','--channels-card-height'].forEach(name => section.style.removeProperty(name));
       track.style.removeProperty('transform');
@@ -80,14 +87,16 @@ function ChannelShowcase() {
       layoutId = 0;
       if (disposed) return;
       reset();
-      if (!desktop.matches || reduced.matches) return;
+      if ((!desktop.matches && !mobile.matches) || reduced.matches) return;
       const top = Math.ceil(document.querySelector('.site-header-spacer')?.getBoundingClientRect().height || 80) + 12;
-      const height = innerHeight - top - 20;
+      let height = innerHeight - top - 20;
       const tallest = Math.max(...cards.map(card => card.offsetHeight));
       if (height < tallest + 40 || frame.firstElementChild.offsetHeight > height - 40) return;
-      const strip = Math.max(12, Math.min(30, innerHeight * .028));
+      const strip = mobile.matches ? 0 : Math.max(12, Math.min(30, innerHeight * .028));
       const windowHeight = tallest + strip * transitions + 24;
       if (windowHeight > height - 24) return;
+      if(mobile.matches && frame.firstElementChild.offsetHeight+18+windowHeight>height) return;
+      if(mobile.matches) height=Math.min(height,frame.firstElementChild.offsetHeight+18+windowHeight+16);
       section.style.setProperty('--channels-pin-top', top + 'px');
       section.style.setProperty('--channels-pin-height', height + 'px');
       section.style.setProperty('--channels-window', windowHeight + 'px');
@@ -96,6 +105,7 @@ function ChannelShowcase() {
       section.style.setProperty('--channels-distance', distance + 'px');
       section.setAttribute('data-channels-pinned', '');
       metrics = {top, distance, strip, incoming:windowHeight + 180};
+      mobileMetrics.current=mobile.matches ? metrics : null;
       current = target = Math.max(0, Math.min(1, (top - section.getBoundingClientRect().top) / distance)) * duration;
       paint(performance.now());
     };
@@ -113,12 +123,14 @@ function ChannelShowcase() {
     window.addEventListener('resize', requestLayout);
     reduced.addEventListener('change', requestLayout);
     desktop.addEventListener('change', requestLayout);
+    mobile.addEventListener('change', requestLayout);
     document.fonts?.ready.then(requestLayout);
     layout();
     return () => {
       disposed = true; reset(); observer.disconnect(); cancelAnimationFrame(paintId); cancelAnimationFrame(layoutId);
       window.removeEventListener('scroll', scroll); window.removeEventListener('resize', requestLayout);
       reduced.removeEventListener('change', requestLayout); desktop.removeEventListener('change', requestLayout);
+      mobile.removeEventListener('change',requestLayout);
     };
   }, []);
   return <section ref={sectionRef} data-native-page-scroll className={`${shared.container} ${styles.channels}`} aria-labelledby="channels-title">

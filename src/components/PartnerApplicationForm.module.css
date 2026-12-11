@@ -1,4 +1,15 @@
 .page { background:radial-gradient(ellipse at 4% 25%,#eaf0ff,transparent 46%),radial-gradient(ellipse at 95% 70%,#effafa,transparent 48%),#f7faff; color:#0c1838; font-family:'Plus Jakarta Sans',Inter,sans-serif; padding:8px 0 clamp(64px,8vw,140px); }
+.referencePage { padding-bottom:40px; }
+.referencePage .hero::before { width:clamp(200px,23vw,440px); aspect-ratio:283/321; top:-6%; right:-8%; background:url('/image/Container (1).png') center/contain no-repeat; }
+.referencePage .hero::after { width:clamp(180px,19vw,360px); aspect-ratio:282/81; bottom:0; right:20%; background:url('/image/Container.png') center/contain no-repeat; }
+.chartAsset { display:block; width:100%; height:auto; max-height:146px; object-fit:contain; margin-top:20px; }
+.avatars .avatarAsset { width:44px; height:44px; flex-shrink:0; object-fit:contain; }
+.avatars .avatarAsset+.avatarAsset { margin-left:-7px; }
+.helpAsset { width:47px; height:47px; flex-shrink:0; object-fit:contain; }
+.lockAsset { width:20px; height:46px; flex-shrink:0; object-fit:contain; }
+.footerPolicies { display:flex; gap:32px; }
+.footerPolicies button { padding:8px 0; background:none; color:#63738f; font-size:16px; font-weight:600; }
+.footerPolicies button:hover { color:#2255dc; }
 .page *,.layout * { box-sizing:border-box; }
 .hero { position:relative; isolation:isolate; width:92.2%; max-width:1770px; margin:auto; padding:clamp(44px,5vw,96px) 5.5%; display:grid; grid-template-columns:65% 30%; gap:5%; align-items:center; min-height:clamp(470px,34.5vw,664px); border-radius:clamp(28px,2.3vw,46px); overflow:hidden; color:white; background:linear-gradient(120deg,#1c2a85,#204cdb 64%,#3b87fb); box-shadow:0 24px 44px -22px #284f9340; }
 .hero::before { content:''; position:absolute; z-index:-1; width:370px; aspect-ratio:1; top:-9%; right:-5%; border-radius:50%; background:#2bdbb033; filter:blur(3px); }
@@ -120,4 +131,48 @@
  .choices input { width:21px; height:21px; }
  .pageFooter { flex-direction:column; text-align:center; gap:18px; padding-top:28px; }
  .pageFooter p { margin:0; font-size:12px; }
+}
+
+/* The two application references share a compact form rail and field rhythm. */
+.publisherLayout .fields { column-gap:22px; row-gap:24px; }
+.publisherLayout .sectionHeading h2 { font-size:24px; }
+.publisherLayout .sectionHeading p { font-size:13px; }
+.publisherLayout .field label { font-size:13px; }
+.publisherLayout .subheading { margin:32px 0 26px; padding-top:30px; font-size:15px; }
+.publisherLayout .help h2 { font-size:20px; }
+.publisherLayout .help p { font-size:13px; }
+.publisherLayout .help a { font-size:12px; }
+.publisherLayout .safe { padding:20px 22px; }
+.publisherLayout .safe h3 { font-size:12px; margin-bottom:8px; }
+.publisherLayout .safe p { font-size:11px; }
+.publisherLayout .terms { max-height:216px; padding:24px; font-size:13px; line-height:1.75; }
+.publisherLayout .terms h3 { font-size:15px; margin-bottom:16px; }
+.publisherLayout .consent { font-size:13px; gap:12px; margin-top:24px; }
+.publisherLayout .consent input { width:22px; height:22px; }
+.publisherLayout .submitRow { margin-top:32px; padding-top:28px; }
+.publisherLayout .submitRow>p { font-size:12px; }
+.publisherLayout .submit { min-height:56px; padding:8px 8px 8px 22px; gap:18px; font-size:14px; border-radius:12px; }
+.publisherLayout .submit>span { width:40px; height:40px; border-radius:8px; }
+.advertiserLayout { margin-top:clamp(32px,4.4vw,84px); gap:28px; }
+.advertiserLayout .topProgress { margin-bottom:0; padding-block:30px; }
+.advertiserLayout .form { gap:24px; }
+.advertiserLayout .field textarea { min-height:126px; }
+.advertiserPage .pageFooter { margin-top:30px; }
+@media(min-width:1101px) {
+ .referencePage .hero { padding-block:clamp(40px,4.2vw,80px); }
+ .referencePage .hero h1 { margin-block:clamp(24px,1.8vw,34px); }
+}
+@media(max-width:850px) {
+ .referencePage .avatars .avatarAsset { width:34px; height:34px; }
+ .advertiserLayout { margin-top:28px; }
+}
+@media(max-width:600px) {
+ .publisherLayout .field label { font-size:14px; }
+ .publisherLayout .sectionHeading p { font-size:14px; }
+ .publisherLayout .consent { font-size:14px; }
+ .publisherLayout .submit { font-size:16px; min-height:60px; }
+ .advertiserLayout .topProgress { padding-block:20px; }
+ .publisherLayout .terms { max-height:280px; padding:20px; font-size:14px; }
+ .publisherLayout .terms h3 { font-size:17px; }
+ .footerPolicies { gap:32px; }
 }

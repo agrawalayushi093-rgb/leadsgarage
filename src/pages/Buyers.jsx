@@ -40,7 +40,7 @@ export default function Buyers() {
   }, []);
   return <div className={styles.page}>
     <main id="buyers-main">
-      <section className={`${styles.hero} ${heroStyles.hero}`} data-page-hero aria-labelledby="buyers-title">
+      <section className={`${styles.hero} ${heroStyles.hero}`} data-page-hero data-desktop-list-hero aria-labelledby="buyers-title">
         <a className={styles.specialist} href="#contact">Connect with our Specialist <ArrowRight size={18} /></a>
         <div className={styles.heroCopy}>
           <span className={styles.eyebrow}>BUYERS</span>

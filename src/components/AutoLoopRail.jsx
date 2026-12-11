@@ -7,6 +7,14 @@ const AutoLoopRail = forwardRef(function AutoLoopRail({ children, className = ''
  const [repeats, setRepeats] = useState(1);
  useImperativeHandle(forwardedRef, () => viewport.current);
  useEffect(() => {
+  const element=viewport.current, mobile=matchMedia('(max-width:767px)');
+  let visible=false;
+  const update=()=>{ if(mobile.matches) element.setAttribute('data-loop-visible',String(visible && !document.hidden)); else element.removeAttribute('data-loop-visible'); };
+  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update();},{threshold:.2});
+  observer.observe(element); update(); mobile.addEventListener('change',update); document.addEventListener('visibilitychange',update);
+  return()=>{observer.disconnect();mobile.removeEventListener('change',update);document.removeEventListener('visibilitychange',update);element.removeAttribute('data-loop-visible');};
+ },[]);
+ useEffect(() => {
   const element = viewport.current;
   let lastWidth = -1;
   const measure = () => {

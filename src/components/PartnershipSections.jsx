@@ -79,6 +79,28 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
     active.current = next;
     setActiveStep(next);
   }, [steps.length, cancelWheel]);
+  useEffect(()=>{
+    const element=track.current;
+    let gesture=null;
+    const start=event=>{gesture=matchMedia('(max-width:767px)').matches && event.touches.length===1 ? {x:event.touches[0].clientX,y:event.touches[0].clientY,index:active.current,delta:0} : null;};
+    const move=event=>{
+      if(!gesture || event.touches.length!==1)return;
+      const dx=event.touches[0].clientX-gesture.x,dy=event.touches[0].clientY-gesture.y;
+      const horizontal=Math.abs(dx)>Math.abs(dy),delta=horizontal ? dx : dy;
+      if(Math.abs(delta)<10)return;
+      const rect=element.getBoundingClientRect(),nav=document.querySelector('.site-header-spacer')?.getBoundingClientRect().height || 80;
+      // Vertical swipes belong to the card only when it fits fully on screen.
+      if(!horizontal && (rect.top<nav || rect.bottom>innerHeight-55))return;
+      const next=gesture.index+(delta<0?1:-1);
+      if(next<0 || next>=steps.length)return;
+      if(event.cancelable)event.preventDefault();
+      gesture.delta=delta;
+    };
+    const end=()=>{const saved=gesture;gesture=null;if(saved && Math.abs(saved.delta)>=35)goToStep(saved.index+(saved.delta<0?1:-1));};
+    const cancel=()=>{gesture=null;};
+    element.addEventListener('touchstart',start,{passive:true});element.addEventListener('touchmove',move,{passive:false});element.addEventListener('touchend',end,{passive:true});element.addEventListener('touchcancel',cancel,{passive:true});
+    return()=>{element.removeEventListener('touchstart',start);element.removeEventListener('touchmove',move);element.removeEventListener('touchend',end);element.removeEventListener('touchcancel',cancel);};
+  },[steps.length,goToStep]);
   useEffect(() => {
     const element = track.current;
     if (!wheelOneStep || !element) return;
@@ -122,14 +144,7 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
   return <section className={`${styles.container} ${styles.howItWorks} ${className}`} aria-labelledby="steps-title" data-process-reveal={scrollOnWheel ? '' : undefined}>
     <div className={styles.sectionHeader}><h2 id="steps-title">{title}</h2></div>
     <div ref={track} className={`${styles.stepsTrack} ${styles.hiddenScrollbars}`} onScroll={syncStep} role="region" aria-label={label} tabIndex={0}
-    onPointerDown={event => { if (event.pointerType === 'touch') swipe.current = {x:event.clientX,y:event.clientY}; }}
-    onPointerCancel={() => { swipe.current = null; }}
-    onPointerUp={event => {
-      const start = swipe.current; swipe.current = null;
-      if (!start || !matchMedia('(max-width:767px)').matches) return;
-      const dx = event.clientX - start.x, dy = event.clientY - start.y;
-      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) goToStep(active.current + (dx < 0 ? 1 : -1));
-    }} onKeyDown={event => {
+    onKeyDown={event => {
       const next = event.key === 'ArrowRight' ? active.current + 1 : event.key === 'ArrowLeft' ? active.current - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? steps.length - 1 : undefined;
       if (next !== undefined) { event.preventDefault(); goToStep(next); }
     }}>

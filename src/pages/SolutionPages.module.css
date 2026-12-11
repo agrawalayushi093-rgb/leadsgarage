@@ -454,3 +454,15 @@
 }
 
 @media(max-width:767px) { .inboundClosing section[aria-labelledby="partnership-cta-title"] h2 br { display:none; } }
+
+@media(max-width:767px) {
+ .channelFrame { gap:18px; }
+ :global(#affiliate-marketing-main) .channelCopy h2 { font-size:27px; line-height:1.2; }
+ :global(#affiliate-marketing-main) .channelCopy>p { font-size:14px; line-height:1.55; margin-top:14px; }
+ :global(#affiliate-marketing-main) .channelCard { padding:20px; min-height:210px; }
+ :global(#affiliate-marketing-main) .channelIcon { width:40px; height:40px; margin-bottom:14px; }
+ :global(#affiliate-marketing-main) .channelCard h3 { font-size:22px; }
+ :global(#affiliate-marketing-main) .channelCard p { font-size:15px; line-height:1.55; }
+ :global(#affiliate-marketing-main) [data-channels-pinned] .channelFrame { display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; }
+ :global(#affiliate-marketing-main) [data-channels-pinned] .channelViewport { flex-shrink:0; margin:0; }
+}

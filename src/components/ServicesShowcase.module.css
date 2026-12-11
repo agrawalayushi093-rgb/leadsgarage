@@ -259,3 +259,13 @@
   transition:transform 420ms cubic-bezier(.22,1,.36,1);
  }
 }
+
+@media(max-width:767px) {
+ :global(#services).section > .frame { justify-content:flex-start; padding:12px 0; }
+ .card { flex:1; height:auto; max-height:none; }
+ .menu { background:transparent; padding:0; border-radius:999px; overflow:hidden; }
+ .menuItem { border-radius:999px; }
+ .menuHighlight { box-shadow:none; }
+ .menuItem[aria-current="true"]:not(:focus-visible) { outline:none !important; box-shadow:none; }
+ .menuItem:focus-visible { outline-offset:-4px !important; }
+}

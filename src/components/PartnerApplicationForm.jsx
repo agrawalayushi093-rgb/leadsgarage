@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, LockKeyhole, MessageSquareText, Plus, Trash2, X } from 'lucide-react';
+import { ArrowRight, Check, Plus, Trash2, X } from 'lucide-react';
 import styles from './PartnerApplicationForm.module.css';
+import { publicAsset } from '../utils/publicAsset';
 
-const advertiserSteps = ['Your details', 'Company', 'Billing', 'Agreement'];
+const advertiserSteps = ['Contact', 'Business', 'Promotion', 'Review'];
 const advertiserIds = ['application-details', 'application-company', 'application-billing', 'application-agreement'];
 const publisherSteps = ['Contact', 'Business', 'Promotion', 'Review'];
 const publisherIds = ['application-details', 'application-company', 'application-billing', 'application-promotion', 'application-additional', 'application-agreement'];
@@ -32,7 +33,7 @@ const publisherTerms = <><h3>Leads Garage publisher terms</h3><p><strong>1. Agre
 
 // Optional integration points; without onSubmit this is a validation-only preview.
 // No application data is persisted or transmitted by this component itself.
-export default function PartnerApplicationForm({ variant = 'advertiser', onSubmit, termsUrl, privacyUrl }) {
+export default function PartnerApplicationForm({ variant = 'advertiser', onSubmit, termsUrl, privacyUrl, policyRequest }) {
   const publisher = variant === 'publisher';
   const agreementTerms = publisher ? publisherTerms : terms;
   const steps = publisher ? publisherSteps : advertiserSteps;
@@ -47,9 +48,12 @@ export default function PartnerApplicationForm({ variant = 'advertiser', onSubmi
   useEffect(() => {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => { if(entry.isIntersecting) { const index=ids.indexOf(entry.target.id); setActive(publisher ? [0,1,1,2,2,3][index] : index); } }), {rootMargin:'-15% 0px -65% 0px',threshold:0});
     ids.forEach(id => observer.observe(formRef.current.querySelector(`#${id}`)));
-    return () => observer.disconnect();
+    const resetAboveForm=()=>{if(formRef.current.getBoundingClientRect().top>innerHeight*.35)setActive(0);};
+    window.addEventListener('scroll',resetAboveForm,{passive:true});
+    return () => { observer.disconnect(); window.removeEventListener('scroll',resetAboveForm); };
   }, [publisher]);
   useEffect(() => { if(policy) dialogRef.current?.showModal(); else dialogRef.current?.close(); }, [policy]);
+  useEffect(() => { if(policyRequest) setPolicy(policyRequest.name); }, [policyRequest]);
   const checkEmails = (show = false) => {
     const form=formRef.current, email=form.elements.namedItem('email'), confirm=form.elements.namedItem('confirmEmail');
     const message=confirm.value && confirm.value.trim().toLowerCase()!==email.value.trim().toLowerCase() ? 'Please enter the same email address in both fields.' : '';
@@ -76,8 +80,8 @@ export default function PartnerApplicationForm({ variant = 'advertiser', onSubmi
   useEffect(validateChoices, [publisher]);
   const progress = horizontal => <nav className={horizontal ? styles.topProgress : styles.progress} aria-label={horizontal ? 'Application overview' : 'Application sections'}><ol>{steps.map((name,index)=><li key={name}><a href={`#${navIds[index]}`} aria-current={active===index?'step':undefined} onClick={()=>setActive(index)}><span>{index<active?<Check size={18} aria-hidden="true"/>:index+1}</span>{name}</a></li>)}</ol></nav>;
   const policyLink = (name,url) => url ? <a href={url} target="_blank" rel="noreferrer">{name}</a> : <button type="button" className={styles.policyLink} onClick={()=>setPolicy(name)}>{name}</button>;
-  return <div className={`${styles.layout} ${publisher ? styles.publisherLayout : ''}`} data-polish-static data-application-type={variant}>
-    {publisher && progress(true)}
+  return <div className={`${styles.layout} ${styles.publisherLayout} ${publisher ? '' : styles.advertiserLayout}`} data-polish-static data-application-type={variant}>
+    {progress(true)}
     <form ref={formRef} className={styles.form} onSubmit={submit} onInput={event=>{ if(['email','confirmEmail'].includes(event.target.name)) checkEmails(); if(event.target.matches('[data-choice-group]')) validateChoices(); setStatus(''); }} aria-label={`${publisher ? 'Publisher' : 'Advertiser'} application`} aria-busy={busy}>
       <section className={styles.card} id={ids[0]} aria-label="Your details"><Heading index={0} title="Your details" description="Let’s start with your contact information."/><div className={styles.fields}>
         <Field label="First name" name="firstName" autoComplete="given-name" required/><Field label="Last name" name="lastName" autoComplete="family-name" required/>
@@ -132,9 +136,9 @@ export default function PartnerApplicationForm({ variant = 'advertiser', onSubmi
       </section>
     </form>
     <aside className={styles.sidebar} aria-label="Application guide">
-      {progress(false)}
-      <div className={styles.help}><h2><span><MessageSquareText size={28} aria-hidden="true"/></span>Need Help?</h2><p>Our partnership specialists are here to answer any questions about your application.</p><a href="mailto:help@leadsgarage.com">help@leadsgarage.com <ArrowRight size={19} aria-hidden="true"/></a></div>
-      <div className={styles.safe}><LockKeyhole size={28} aria-hidden="true"/><div><h3>Your information is safe</h3><p>This preview does not send or store application details.</p></div></div>
+      {publisher && progress(false)}
+      <div className={styles.help}><h2><img className={styles.helpAsset} src={publicAsset('/image/Container (2).png')} width="47" height="47" alt=""/>Need Help?</h2><p>Our partnership specialists are here to answer any questions about your application.</p><a href="mailto:help@leadsgarage.com">help@leadsgarage.com <ArrowRight size={19} aria-hidden="true"/></a></div>
+      <div className={styles.safe}><img className={styles.lockAsset} src={publicAsset('/image/Icon.png')} width="25" height="58" alt=""/><div><h3>Your information is safe</h3><p>This preview does not send or store application details.</p></div></div>
     </aside>
     <p className={styles.mobileHelp}>Need help with your application? <a href="mailto:help@leadsgarage.com">help@leadsgarage.com</a></p>
     <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="partner-policy-title" onClose={()=>setPolicy(null)} onClick={event=>{if(event.target===event.currentTarget)setPolicy(null);}}>

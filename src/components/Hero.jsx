@@ -12,6 +12,8 @@ export default function Hero({ enabled = true }) {
     return /mac/i.test(platform) && navigator.maxTouchPoints <= 1;
   });
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [mobile,setMobile] = useState(() => matchMedia('(max-width:767px)').matches);
+  useEffect(()=>{const query=matchMedia('(max-width:767px)');const update=()=>setMobile(query.matches);query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(true);
   const heroRef = useRef(null);
@@ -19,6 +21,7 @@ export default function Hero({ enabled = true }) {
   const elapsedRef = useRef(0);
   const progressSlideRef = useRef(0);
   const reduceMotion = useReducedMotion();
+  const slideDuration = 2000;
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
@@ -35,7 +38,7 @@ export default function Hero({ enabled = true }) {
     const paint = (progress) => {
       if (progressRef.current) progressRef.current.style.transform = `scaleY(${progress})`;
     };
-    paint(reduceMotion ? 1 : elapsedRef.current / 4000);
+    paint(reduceMotion ? 1 : elapsedRef.current / slideDuration);
     if (!enabled || reduceMotion || focused || !visible) return;
     let frame;
     let previous = performance.now();
@@ -44,8 +47,8 @@ export default function Hero({ enabled = true }) {
     const tick = (now) => {
       if (!document.hidden) elapsedRef.current += now - previous;
       previous = now;
-      paint(Math.min(1, elapsedRef.current / 4000));
-      if (elapsedRef.current >= 4000) {
+      paint(Math.min(1, elapsedRef.current / slideDuration));
+      if (elapsedRef.current >= slideDuration) {
         elapsedRef.current = 0;
         setCurrentSlide((prev) => (prev + 1) % 4);
       } else frame = requestAnimationFrame(tick);
@@ -55,7 +58,7 @@ export default function Hero({ enabled = true }) {
       cancelAnimationFrame(frame);
       document.removeEventListener('visibilitychange', resetClock);
     };
-  }, [currentSlide, reduceMotion, focused, visible, enabled]);
+  }, [currentSlide, reduceMotion, focused, visible, enabled, slideDuration]);
 
   const slides = [
     {
@@ -149,7 +152,7 @@ export default function Hero({ enabled = true }) {
   ];
 
   const activeSlide = slides[currentSlide];
-  const slideTransition = { duration: reduceMotion ? 0 : 0.55, ease: [0.4, 0, 0.2, 1] };
+  const slideTransition = { duration: reduceMotion ? 0 : mobile ? 0.28 : 0.55, ease: [0.4, 0, 0.2, 1] };
 
   useEffect(() => {
     const assets = slides.flatMap((slide) => [slide.bgImage, slide.leftCardImage, slide.rightCardImage,

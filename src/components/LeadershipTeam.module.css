@@ -87,3 +87,34 @@
 }
 
 :global(#team).section.section { padding-bottom:clamp(24px,2vw,40px); }
+:global(#team).section .card .extraContact {
+ display:grid; place-items:center; flex-shrink:0;
+ width:calc(64 * var(--figma-unit)); height:calc(64 * var(--figma-unit));
+ min-width:0; min-height:0; padding:0; border:0; border-radius:50%;
+ background:var(--profile-contact-blue); color:white; box-shadow:0 4px 10px #163e7830;
+}
+.socialLinks { --profile-contact-blue:#0a66c2; }
+.linkedinGlyph { display:none; width:58%; height:58%; color:white; }
+@media(max-width:767px) {
+ :global(#team).section .card .socialLinks .linkedinLegacy { display:none; }
+ .linkedinGlyph { display:block; }
+}
+:global(#team).section .card .socialLinks a { background:var(--profile-contact-blue); }
+.extraContact svg { width:55%; height:55%; }
+:global(#team).section .card .extraContact:disabled { opacity:1; cursor:default; }
+@media(max-width:767px) {
+ .cards { align-items:stretch; }
+ :global(#team).section .card { background:white; border-color:#edf0f6; box-shadow:0 12px 28px #15243c16; }
+ :global(#team).section .card :global(.leader-details),
+ :global(#team).section .card[data-active="false"] :global(.leader-details)[data-expanded="false"] {
+  opacity:1; pointer-events:auto; height:148px; max-height:none;
+ }
+ :global(#team).section .card .socialLinks { display:grid; grid-template-columns:repeat(2,44px); justify-content:center; gap:10px; }
+ :global(#team).section .card .extraContact { width:44px; height:44px; }
+ .extraContact svg { width:24px; height:24px; }
+ :global(#team).section .card .socialLinks a img { width:24px; height:24px; object-fit:contain; }
+}
+
+@media(max-width:767px) {
+ :global(#team).section .card .socialLinks a { background:var(--profile-contact-blue) !important; color:white; box-shadow:0 4px 10px #163e7826; }
+}

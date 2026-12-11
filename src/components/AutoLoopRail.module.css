@@ -1,4 +1,9 @@
 .viewport { --loop-card-width:264px; --loop-duration:80s; width:88%; max-width:1680px; margin:0 auto; padding:6px 4px 20px; overflow:clip; box-sizing:border-box; }
+@media(max-width:767px) and (prefers-reduced-motion:no-preference) {
+ .viewport .track { animation:none; }
+ .viewport[data-loop-visible="true"] .track { animation:industryLoop var(--loop-duration) linear infinite; animation-delay:1s; }
+ .viewport[data-loop-visible="true"]:focus-within .track { animation-play-state:paused; }
+}
 .track { display:flex; gap:22px; width:max-content; animation:industryLoop var(--loop-duration) linear infinite; }
 .group { display:flex; gap:22px; flex-shrink:0; align-items:stretch; }
 .viewport .group > * { flex:0 0 var(--loop-card-width); width:var(--loop-card-width); min-width:0; max-width:none; box-sizing:border-box; }
