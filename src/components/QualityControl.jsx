@@ -150,7 +150,8 @@ export default function QualityControl() {
       trackPosition.current = target;
       track.style.transform = `translate3d(${target}px,0,0)`;
       if (!animate || preference.matches || !previous.current) return;
-      const options = {duration:560,easing:'cubic-bezier(.22,1,.36,1)'};
+      const mobile = matchMedia('(max-width:767px)').matches;
+      const options = {duration:mobile ? 950 : 560,easing:mobile ? 'cubic-bezier(.42,0,.2,1)' : 'cubic-bezier(.22,1,.36,1)'};
       track.style.willChange = 'transform';
       animations.push(track.animate([{transform:`translate3d(${from}px,0,0)`},{transform:`translate3d(${target}px,0,0)`}],options));
       cards.current.forEach((element,index) => {
