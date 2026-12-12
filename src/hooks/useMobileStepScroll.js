@@ -27,7 +27,10 @@ export default function useMobileStepScroll(sectionRef, activeRef, count, select
    if(touch.locked) { if(event.cancelable) event.preventDefault(); return; }
    if(!touch.startedPinned) {
     const rect=element.getBoundingClientRect();
-    if(dy>=0 || rect.top>innerHeight*.75) return;
+    const top=parseFloat(getComputedStyle(element).getPropertyValue(topVariable)) || 90;
+    // Only capture entry from below the header. At the end of a short pinned
+    // frame, the section is already above it: let that gesture leave the section.
+    if(dy>=0 || rect.top<=top+2 || rect.top>innerHeight*.75) return;
     touch.entering=true; touch.captured=true; touch.dy=dy;
     if(event.cancelable) event.preventDefault();
     return;
