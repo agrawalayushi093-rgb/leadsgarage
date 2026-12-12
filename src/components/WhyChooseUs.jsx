@@ -146,9 +146,8 @@ export default function WhyChooseUs() {
       const mobile=innerWidth<=767;
       const headingHeight=section.querySelector('.why-heading').offsetHeight;
       const availableHeight = Math.max(80, mobile ? height-nav-headingHeight-38-strip*transitions : deck.clientHeight-strip*transitions);
-      const cardWidth = innerWidth < 640 ? deck.clientWidth : Math.min(deck.clientWidth, availableHeight * (1471 / 583));
-      const copyHeight=Math.max(...copies.map(copy=>copy.offsetHeight));
-      const cardHeight = innerWidth < 640 ? Math.min(availableHeight,copyHeight+cardWidth*.72) : cardWidth * (583 / 1471);
+      const cardWidth = mobile ? deck.clientWidth : Math.min(deck.clientWidth, availableHeight * (1471 / 583));
+      const cardHeight = mobile ? availableHeight : cardWidth * (583 / 1471);
       section.style.setProperty('--brand-card-width', `${cardWidth}px`);
       section.style.setProperty('--brand-card-height', `${cardHeight}px`);
       if(mobile) section.style.setProperty('--brand-stage-height', `${section.querySelector(`.${styles.stage}`).offsetHeight}px`);
