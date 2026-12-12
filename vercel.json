@@ -10,6 +10,9 @@
     { "source": "/advertisers", "destination": "/partnerships/advertisers", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/publisher-application", "destination": "/index.html" },
+    { "source": "/advertiser-application", "destination": "/index.html" },
+    { "source": "/partner-application", "destination": "/index.html" },
     { "source": "/company/:path*", "destination": "/index.html" },
     { "source": "/industries/:path*", "destination": "/index.html" },
     { "source": "/partnerships/:path*", "destination": "/index.html" },
