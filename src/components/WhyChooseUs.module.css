@@ -127,5 +127,5 @@
  .stage { height:auto; }
  :global(#solutions) .stack.stack { flex:none; height:calc(var(--brand-card-height,380px) + var(--stack-reserve,40px)); }
  :global(#solutions) .stack.stack { overflow:hidden; clip-path:none; border-radius:22px; }
- :global(#solutions).section { margin-bottom:0; }
+ :global(#solutions).section { height:calc(var(--brand-stage-height,500px) + var(--stack-travel,2600px)); margin-bottom:0; }
 }

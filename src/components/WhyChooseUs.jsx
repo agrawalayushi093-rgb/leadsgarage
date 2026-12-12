@@ -22,7 +22,7 @@ export default function WhyChooseUs() {
     cancelAnimationFrame(mobileTransition.current);
     const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.nav;
     const from=scrollY;
-    const to=start+m.travel*Math.max(0,Math.min(4,index))/4.85;
+    const to=start+m.travel*Math.max(0,Math.min(4,index))/4;
     const began=performance.now();
     const advance=time=>{
       const progress=Math.min(1,(time-began)/1600);
@@ -120,7 +120,7 @@ export default function WhyChooseUs() {
     };
     const update = () => {
       if (preference.matches || disposed) return;
-      target = clamp((metrics.nav - section.getBoundingClientRect().top) / metrics.travel, 0, 1) * duration;
+      target = clamp((metrics.nav - section.getBoundingClientRect().top) / metrics.travel, 0, 1) * (innerWidth<=767 ? transitions : duration);
       // Large scrollbar/touch jumps should catch up without a long animation tail.
       if (innerWidth>767 && Math.abs(target - current) > 1.25) current = target - Math.sign(target - current) * .3;
       if (!frame) frame = requestAnimationFrame(animate);
@@ -151,16 +151,17 @@ export default function WhyChooseUs() {
       const cardHeight = innerWidth < 640 ? Math.min(availableHeight,copyHeight+cardWidth*.72) : cardWidth * (583 / 1471);
       section.style.setProperty('--brand-card-width', `${cardWidth}px`);
       section.style.setProperty('--brand-card-height', `${cardHeight}px`);
+      if(mobile) section.style.setProperty('--brand-stage-height', `${section.querySelector(`.${styles.stage}`).offsetHeight}px`);
       section.style.setProperty('--stack-bottom-space', `${Math.max(0, deck.clientHeight - cardHeight)}px`);
       // All layout reads happen on resize, never in the animation loop.
       metrics = {
         nav, strip,
-        travel: section.offsetHeight - height + nav,
+        travel: mobile ? travel : section.offsetHeight - height + nav,
         incoming: deck.clientHeight + 180,
         deckHeight: deck.clientHeight,
       };
       mobileMetrics.current=innerWidth<=767 ? metrics : null;
-      target = clamp((nav - section.getBoundingClientRect().top) / metrics.travel, 0, 1) * duration;
+      target = clamp((nav - section.getBoundingClientRect().top) / metrics.travel, 0, 1) * (mobile ? transitions : duration);
       current = target;
       paint(current);
     };
