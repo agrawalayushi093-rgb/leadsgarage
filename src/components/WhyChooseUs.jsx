@@ -13,23 +13,26 @@ export default function WhyChooseUs() {
   const cardRefs = useRef([]);
   const mobileMetrics = useRef(null), mobileIndex = useRef(0);
   const mobileTransition = useRef(0);
+  const mobileGestureLock = useRef(0);
   const selectMobileCard = index => {
     const m=mobileMetrics.current;
     if(!m) return;
+    if(performance.now()<mobileGestureLock.current) return;
+    mobileGestureLock.current=performance.now()+1250;
     cancelAnimationFrame(mobileTransition.current);
     const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.nav;
     const from=scrollY;
     const to=start+m.travel*Math.max(0,Math.min(4,index))/4.85;
     const began=performance.now();
     const advance=time=>{
-      const progress=Math.min(1,(time-began)/650);
+      const progress=Math.min(1,(time-began)/1000);
       const eased=progress<.5 ? 4*progress**3 : 1-(-2*progress+2)**3/2;
       scrollTo({top:from+(to-from)*eased,behavior:'instant'});
       mobileTransition.current=progress<1 ? requestAnimationFrame(advance) : 0;
     };
     mobileTransition.current=requestAnimationFrame(advance);
   };
-  useMobileStepScroll(sectionRef,mobileIndex,5,selectMobileCard,'--heading-top');
+  useMobileStepScroll(sectionRef,mobileIndex,5,selectMobileCard,'--heading-top',false,mobileGestureLock);
   cardRefs.current = [];
 
   const addToCardRefs = (el) => {
@@ -180,6 +183,7 @@ export default function WhyChooseUs() {
     return () => {
       disposed = true;
       cancelAnimationFrame(mobileTransition.current);
+      mobileGestureLock.current=0;
       mobileMetrics.current=null;
       cancelAnimationFrame(frame);
       cancelAnimationFrame(layoutFrame);

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 // One deliberate mobile gesture advances one pinned card; edges release the page.
-export default function useMobileStepScroll(sectionRef, activeRef, count, select, topVariable, desktopWheel = false) {
+export default function useMobileStepScroll(sectionRef, activeRef, count, select, topVariable, desktopWheel = false, gestureLockRef = null) {
  const selectRef = useRef(select);
  selectRef.current = select;
  useEffect(() => {
@@ -18,12 +18,13 @@ export default function useMobileStepScroll(sectionRef, activeRef, count, select
   const start = event => {
    const rect=element.getBoundingClientRect();
    touch = enabled() && rect.top<innerHeight-60 && rect.bottom>80 && event.touches.length === 1
-    ? {x:event.touches[0].clientX,y:event.touches[0].clientY,index:activeRef.current,captured:false,dy:0,startedPinned:pinned(),entering:false} : null;
+    ? {x:event.touches[0].clientX,y:event.touches[0].clientY,index:activeRef.current,captured:false,dy:0,startedPinned:pinned(),entering:false,locked:(gestureLockRef?.current || 0)>performance.now()} : null;
   };
   const move = event => {
    if (!touch || event.touches.length !== 1) return;
    const dx = event.touches[0].clientX - touch.x, dy = event.touches[0].clientY - touch.y;
    if (Math.abs(dy) < 10 || Math.abs(dx) >= Math.abs(dy)) return;
+   if(touch.locked) { if(event.cancelable) event.preventDefault(); return; }
    if(!touch.startedPinned) {
     const rect=element.getBoundingClientRect();
     if(dy>=0 || rect.top>innerHeight*.75) return;
@@ -38,7 +39,7 @@ export default function useMobileStepScroll(sectionRef, activeRef, count, select
   };
   const end = () => {
    const gesture = touch; touch = null;
-   if (gesture?.captured && Math.abs(gesture.dy) >= 32) selectRef.current(gesture.entering ? 0 : gesture.index + (gesture.dy < 0 ? 1 : -1), true);
+   if (gesture?.captured && !gesture.locked && Math.abs(gesture.dy) >= 32) selectRef.current(gesture.entering ? 0 : gesture.index + (gesture.dy < 0 ? 1 : -1), true);
   };
   const cancel = () => { touch = null; };
   const wheel = event => {
@@ -51,6 +52,7 @@ export default function useMobileStepScroll(sectionRef, activeRef, count, select
    const enteringDown = delta > 0 && rect.top > top + 2 && rect.top - delta <= top + 2;
    const enteringUp = delta < 0 && rect.bottom < innerHeight - 2 && rect.bottom - delta >= innerHeight - 2;
    if (!pinned() && !enteringDown && !enteringUp) return;
+   if((gestureLockRef?.current || 0)>performance.now()) { event.preventDefault(); event.stopPropagation(); return; }
    const now = performance.now();
    // Keep momentum in the accepted gesture until both silence and the transition finish.
    if (now - lastWheel > 260 && now - lastSelection > 450) { claimed = false; distance = 0; }
@@ -80,5 +82,5 @@ export default function useMobileStepScroll(sectionRef, activeRef, count, select
    element.removeEventListener('touchend', end); element.removeEventListener('touchcancel', cancel);
    element.removeEventListener('wheel', wheel);
   };
- }, [sectionRef, activeRef, count, topVariable, desktopWheel]);
+ }, [sectionRef, activeRef, count, topVariable, desktopWheel, gestureLockRef]);
 }
