@@ -1503,7 +1503,10 @@
 }
 @media(max-width:767px) {
  .homeServices .homeReachCollage { gap:12px; }
- .homeReachCollage .reachBadge { width:53%; left:2%; padding:8px; font-size:10px; gap:5px; }
+ .homeServices .metricItem { flex-direction:column; justify-content:flex-start; align-items:center; text-align:center; gap:10px; padding:22px 14px; height:100%; background:linear-gradient(160deg,#fff,#f4f8ff); border-radius:18px; }
+ .homeServices .metricItem strong { font-size:clamp(30px,8vw,38px); line-height:1.1; }
+ .homeServices .metricItem span { width:100%; max-width:20ch; margin:0; font-size:13px; line-height:1.5; }
+ .homeReachCollage .reachBadge { box-sizing:border-box; width:53%; max-width:53%; left:2%; padding:8px; font-size:11px; line-height:1.4; gap:5px; white-space:normal; overflow-wrap:anywhere; }
  .homeServices .heroCaption { left:-8%; width:100%; bottom:auto; }
  .homeServices .qualitySection { margin-top:36px; margin-bottom:40px; }
  .homeServices .qualitySection .metricsBar { margin-bottom:32px; }
@@ -1842,6 +1845,7 @@
  .hero[data-list-hero] .heroCaption h2 { font-size:17px; }
  .hero[data-list-hero] .heroCaption p { font-size:12px; margin-top:8px; }
  .hero[data-list-hero] .floatingHeroIcon { width:30%; right:-8%; top:10%; bottom:auto; }
+ .finance .hero[data-list-hero] .floatingHeroIcon { width:22%; right:-5%; top:-22px; bottom:auto; }
  .hero[data-list-hero] .insurancePeople { width:28%; top:-10%; left:-8%; }
  .hero[data-list-hero] .insuranceMegaphone { width:30%; right:-8%; top:30%; bottom:auto; }
 }

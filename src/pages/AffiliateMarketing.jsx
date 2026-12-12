@@ -46,7 +46,7 @@ const reasonIcons = ['shield-check.png', 'target.png', 'gauge.png', 'chart-line.
 function ChannelShowcase() {
   const sectionRef = useRef(null), frameRef = useRef(null), viewportRef = useRef(null), trackRef = useRef(null);
   const mobileMetrics=useRef(null), mobileIndex=useRef(0);
-  const selectMobileCard=index=>{const m=mobileMetrics.current;if(!m)return;const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.top;scrollTo({top:start+m.distance*Math.max(0,Math.min(5,index))/5.85,behavior:'smooth'});};
+  const selectMobileCard=index=>{const m=mobileMetrics.current;if(!m)return;const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.top;scrollTo({top:start+m.distance*Math.max(0,Math.min(5,index))/5,behavior:'smooth'});};
   useMobileStepScroll(sectionRef,mobileIndex,6,selectMobileCard,'--channels-pin-top');
   useLayoutEffect(() => {
     const section = sectionRef.current, frame = frameRef.current, viewport = viewportRef.current, track = trackRef.current;
@@ -60,10 +60,10 @@ function ChannelShowcase() {
       if (!metrics) return;
       const elapsed = Math.min(250, previousTime ? time - previousTime : 16.67);
       previousTime = time;
-      current += (target - current) * (1 - Math.exp(-elapsed / 40));
+      current += (target - current) * (1 - Math.exp(-elapsed / (mobile.matches ? 85 : 40)));
       if (Math.abs(target - current) < .0005) current = target;
       if(mobile.matches) mobileIndex.current=Math.max(0,Math.min(transitions,Math.round(current)));
-      const closing = Math.max(0, Math.min(1, (current - transitions) / .5));
+      const closing = mobile.matches ? 0 : Math.max(0, Math.min(1, (current - transitions) / .5));
       cards.forEach((card,index) => {
         const arrival = index === 0 ? 1 : Math.max(0, Math.min(1, current - index + 1));
         const y = (1 - arrival) * metrics.incoming + index * metrics.strip * arrival * (1 - closing);
@@ -90,13 +90,14 @@ function ChannelShowcase() {
       if ((!desktop.matches && !mobile.matches) || reduced.matches) return;
       const top = Math.ceil(document.querySelector('.site-header-spacer')?.getBoundingClientRect().height || 80) + 12;
       let height = innerHeight - top - 20;
-      const tallest = Math.max(...cards.map(card => card.offsetHeight));
+      let tallest = Math.max(...cards.map(card => card.offsetHeight));
       if (height < tallest + 40 || frame.firstElementChild.offsetHeight > height - 40) return;
-      const strip = mobile.matches ? 0 : Math.max(12, Math.min(30, innerHeight * .028));
-      const windowHeight = tallest + strip * transitions + 24;
-      if (windowHeight > height - 24) return;
+      const strip = mobile.matches ? 7 : Math.max(12, Math.min(30, innerHeight * .028));
+      if(mobile.matches) tallest=Math.max(tallest,height-frame.firstElementChild.offsetHeight-18-strip*transitions-8);
+      const windowHeight = tallest + strip * transitions + (mobile.matches ? 8 : 24);
+      if (windowHeight > height - (mobile.matches ? 0 : 24)) return;
       if(mobile.matches && frame.firstElementChild.offsetHeight+18+windowHeight>height) return;
-      if(mobile.matches) height=Math.min(height,frame.firstElementChild.offsetHeight+18+windowHeight+16);
+      if(mobile.matches) height=Math.min(height,frame.firstElementChild.offsetHeight+18+windowHeight);
       section.style.setProperty('--channels-pin-top', top + 'px');
       section.style.setProperty('--channels-pin-height', height + 'px');
       section.style.setProperty('--channels-window', windowHeight + 'px');
@@ -106,14 +107,14 @@ function ChannelShowcase() {
       section.setAttribute('data-channels-pinned', '');
       metrics = {top, distance, strip, incoming:windowHeight + 180};
       mobileMetrics.current=mobile.matches ? metrics : null;
-      current = target = Math.max(0, Math.min(1, (top - section.getBoundingClientRect().top) / distance)) * duration;
+      current = target = Math.max(0, Math.min(1, (top - section.getBoundingClientRect().top) / distance)) * (mobile.matches ? transitions : duration);
       paint(performance.now());
     };
     const requestLayout = () => { if (!disposed && !layoutId) layoutId = requestAnimationFrame(layout); };
     const scroll = () => {
       if (!metrics) return;
-      target = Math.max(0, Math.min(1, (metrics.top - section.getBoundingClientRect().top) / metrics.distance)) * duration;
-      if (Math.abs(target - current) > 1.25) current = target - Math.sign(target - current) * .3;
+      target = Math.max(0, Math.min(1, (metrics.top - section.getBoundingClientRect().top) / metrics.distance)) * (mobile.matches ? transitions : duration);
+      if (!mobile.matches && Math.abs(target - current) > 1.25) current = target - Math.sign(target - current) * .3;
       if (!paintId) paintId = requestAnimationFrame(paint);
     };
     const observer = new ResizeObserver(requestLayout);

@@ -12,11 +12,22 @@ export default function WhyChooseUs() {
   const cardsWrapperRef = useRef(null);
   const cardRefs = useRef([]);
   const mobileMetrics = useRef(null), mobileIndex = useRef(0);
+  const mobileTransition = useRef(0);
   const selectMobileCard = index => {
     const m=mobileMetrics.current;
     if(!m) return;
+    cancelAnimationFrame(mobileTransition.current);
     const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.nav;
-    scrollTo({top:start+m.travel*Math.max(0,Math.min(4,index))/4.85,behavior:'smooth'});
+    const from=scrollY;
+    const to=start+m.travel*Math.max(0,Math.min(4,index))/4.85;
+    const began=performance.now();
+    const advance=time=>{
+      const progress=Math.min(1,(time-began)/650);
+      const eased=progress<.5 ? 4*progress**3 : 1-(-2*progress+2)**3/2;
+      scrollTo({top:from+(to-from)*eased,behavior:'instant'});
+      mobileTransition.current=progress<1 ? requestAnimationFrame(advance) : 0;
+    };
+    mobileTransition.current=requestAnimationFrame(advance);
   };
   useMobileStepScroll(sectionRef,mobileIndex,5,selectMobileCard,'--heading-top');
   cardRefs.current = [];
@@ -81,7 +92,7 @@ export default function WhyChooseUs() {
 
     const paint = phase => {
       if(innerWidth<=767) mobileIndex.current=Math.max(0,Math.min(transitions,Math.round(phase)));
-      const closing = clamp((phase - transitions) / .5, 0, 1);
+      const closing = innerWidth<=767 ? 0 : clamp((phase - transitions) / .5, 0, 1);
       flows.forEach((flow, index) => {
         const arrival = index === 0 ? 1 : clamp(phase - index + 1, 0, 1);
         const y = (1 - arrival) * metrics.incoming
@@ -98,7 +109,7 @@ export default function WhyChooseUs() {
       const delta = Math.min(250, previousTime ? time - previousTime : 16.67);
       previousTime = time;
       // Time-based damping feels the same on 60Hz and high-refresh displays.
-      current += (target - current) * (1 - Math.exp(-delta / 40));
+      current += (target - current) * (1 - Math.exp(-delta / (innerWidth<=767 ? 85 : 40)));
       if (Math.abs(target - current) < .0005) current = target;
       paint(current);
       if (current !== target) frame = requestAnimationFrame(animate);
@@ -108,7 +119,7 @@ export default function WhyChooseUs() {
       if (preference.matches || disposed) return;
       target = clamp((metrics.nav - section.getBoundingClientRect().top) / metrics.travel, 0, 1) * duration;
       // Large scrollbar/touch jumps should catch up without a long animation tail.
-      if (Math.abs(target - current) > 1.25) current = target - Math.sign(target - current) * .3;
+      if (innerWidth>767 && Math.abs(target - current) > 1.25) current = target - Math.sign(target - current) * .3;
       if (!frame) frame = requestAnimationFrame(animate);
     };
     const layout = () => {
@@ -123,7 +134,7 @@ export default function WhyChooseUs() {
       const height = document.documentElement.clientHeight || innerHeight;
       const navbarBottom = document.querySelector('.site-header nav')?.getBoundingClientRect().bottom || 0;
       const nav = Math.min(height * .3, Math.max(clamp(innerWidth * .07, 68, 110), navbarBottom + 12));
-      const strip = innerWidth<=767 ? 0 : clamp(height * .028, 12, 30);
+      const strip = innerWidth<=767 ? clamp(height * .012, 7, 10) : clamp(height * .028, 12, 30);
       const travel = Math.max(240, height * .62) * transitions + Math.max(160, height * .2);
       section.style.setProperty('--heading-top', `${nav}px`);
       section.style.setProperty('--frame-height', `${height}px`);
@@ -168,6 +179,7 @@ export default function WhyChooseUs() {
     layout();
     return () => {
       disposed = true;
+      cancelAnimationFrame(mobileTransition.current);
       mobileMetrics.current=null;
       cancelAnimationFrame(frame);
       cancelAnimationFrame(layoutFrame);

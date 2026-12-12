@@ -67,6 +67,11 @@ html[data-site-page="socialMediaMarketing"] body #root [data-social-frame]:has(>
     padding:32px 7% !important;
     gap:36px !important;
   }
+  html[data-site-page="crmConsultation"] body #root [data-list-hero],
+  html[data-site-page="webDevelopment"] body #root [data-list-hero],
+  html[data-site-page="contact"] body #root [data-list-hero] {
+    padding-top:82px !important;
+  }
 }
 html[data-site-page] body #root main section[data-section-spacing="content"] {
   box-sizing:border-box;

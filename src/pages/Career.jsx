@@ -19,6 +19,7 @@ const applyHref = 'mailto:info@leadsgarage.com?subject=Career%20application';
 function CareerValues() {
  const section = useRef(null);
  const rail = useRef(null);
+ const swipeStart = useRef(null);
  const manual = useRef(false);
  const activeRef = useRef(-1);
  const [active, setActive] = useState(-1);
@@ -87,6 +88,21 @@ function CareerValues() {
     </nav>
    </header>
    <div ref={rail} className={styles.valueRail} role="region" aria-label="Why work with us cards" tabIndex={0} data-native-scroll data-values-navigation
+    onTouchStart={event => {
+     if (!matchMedia('(max-width:767px)').matches || event.touches.length !== 1) { swipeStart.current = null; return; }
+     const touch = event.touches[0];
+     swipeStart.current = { x:touch.clientX, y:touch.clientY, index:Math.max(0,activeRef.current) };
+    }}
+    onTouchCancel={() => { swipeStart.current = null; }}
+    onTouchEnd={event => {
+     const start = swipeStart.current;
+     swipeStart.current = null;
+     if (!start || event.touches.length || !matchMedia('(max-width:767px)').matches) return;
+     const touch = event.changedTouches[0];
+     if (!touch) return;
+     const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
+     if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) select(start.index + (dx < 0 ? 1 : -1));
+    }}
     onKeyDown={event => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); select(Math.max(0,active) + (event.key === 'ArrowRight' ? 1 : -1)); } }}>
     {values.map(([title,copy,image],index) => <article className={styles.valueCard} data-active={active === index} key={title} aria-current={active === index ? 'step' : undefined}>
      <h3>{title}</h3><p>{copy}</p><img src={asset(image)} width="264" height="260" alt="" loading="lazy"/>

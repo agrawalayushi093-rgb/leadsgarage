@@ -375,6 +375,7 @@
 @media(max-width:767px) {
  .page main > .values { padding-block:40px; }
  .page main > .purpose { padding-top:48px; }
+ .orbit .bubble2 { top:12px; }
  .models {
    padding-block:44px 56px;
    background-size: 85vw auto, 85vw auto;

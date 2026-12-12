@@ -132,6 +132,11 @@
  .storeVisual { padding-bottom:100px; }.storeBanner { padding:18px 14px; }.storeBanner strong { font-size:24px; }.storeBanner p { font-size:11px; }.storeWindow > header > span { font-size:7px; }.storeProducts { gap:5px; }.storeProducts > span { padding:9px 3px; }.storeProducts small { font-size:7px; }.shoppingBag { right:0; bottom:19%; }.storeCallout { width:85%; left:0; bottom:0; padding:18px; }.storeCallout strong { font-size:18px; }.storeCallout p { font-size:12px; margin-top:8px; }
  .storeVisual.storePhotoVisual { padding-bottom:128px; }.storeCart { width:30%; right:-2%; bottom:88px; }.storePhotoVisual .storeCallout { width:88%; }.iconAsset { width:50px; height:50px; }
  .reachDeck { display:grid; grid-template-columns:minmax(0,1fr); padding:0; gap:22px; }.reachCard { margin:0; border-radius:24px; }.reachCard h3 { font-size:23px; }.reachCard p { font-size:16px; }.reachCard > div:last-child { padding:24px; }.reachArt { aspect-ratio:1.7; max-height:220px; }
+ :global(#e-commerce-main) .reachDeck { align-items:stretch; }
+ :global(#e-commerce-main) .reachCard { display:flex; flex-direction:column; width:100%; margin:0; z-index:auto; background:white; overflow:hidden; }
+ :global(#e-commerce-main) .reachCard .reachArt { display:block; flex:none; width:100%; height:auto; max-height:none; aspect-ratio:auto; border-radius:0; }
+ :global(#e-commerce-main) .reachArt > img { width:100%; height:auto; border-radius:0; }
+ :global(#e-commerce-main) .reachCard > div:last-child { position:relative; padding:18px 22px 24px; }
  .cloudCanvas { display:flex; flex-direction:column; min-height:0; padding:72px 0; gap:36px; }.cloudCanvas h2 { font-size:clamp(28px,7.2vw,38px); }.cloudCanvas ul { position:static; width:100%; display:grid; grid-template-columns:1fr; gap:16px; }.cloudCanvas li { position:static; justify-content:flex-start; transform:none; font-size:16px; padding:12px 18px; }.cloudCanvas > div[aria-hidden] img { width:48px; }.cloudCanvas > div[aria-hidden] img:nth-child(1) { left:20%; bottom:0; }.cloudCanvas > div[aria-hidden] img:nth-child(2) { right:20%; top:0; }.cloudCanvas > div[aria-hidden] img:nth-child(3) { left:20%; top:0; }.cloudCanvas > div[aria-hidden] img:nth-child(4) { right:20%; bottom:0; }
  .panel { width:92%; padding:40px 20px; border-radius:28px; }.channelGrid { grid-template-columns:minmax(0,1fr); gap:22px; margin-top:28px; }.channelCard { padding:22px; border-radius:24px; }.channelCard h3 { font-size:24px; margin-top:22px; }.channelCard > p { margin-top:14px; }.channelArt { height:190px; padding:20px; }.matchPanel,.messageEmail,.messageSms,.audienceMatch { font-size:13px; }.matchPanel > span { font-size:11px; }.messageSms small,.audienceMatch small { font-size:10px; }.targetTags { font-size:10px; }
  .choiceCards { gap:20px; }.choiceCards > article { padding:24px; gap:14px; align-items:flex-start; }.choiceCards h3 { font-size:22px; }.choiceCards p { margin-top:12px; }
@@ -246,7 +251,12 @@
  .referenceIndustries > header { padding-inline:24px; }
 }
 
+.publisherSpecialist { display:none; }
 .publisherHero h1 strong { color:#70ffcd; }
+@media(max-width:767px) {
+ .publisherHero { position:relative; padding-top:85px; }
+ .publisherHero .publisherSpecialist { display:flex; }
+}
 .publisherHero .providedPublisher { width:122%; margin-left:-18%; padding:clamp(50px,8dvh,78px) 0 clamp(28px,5dvh,54px); }
 @media(min-width:1101px) {
  .publisherHero[data-desktop-list-hero] .providedPublisher>img {
