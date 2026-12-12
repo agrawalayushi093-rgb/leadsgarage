@@ -4,6 +4,9 @@ import { motion, useScroll, useTransform, useSpring, useReducedMotion, useMotion
 
 import styles from './ServicesShowcase.module.css';
 import useMobileStepScroll from '../hooks/useMobileStepScroll';
+import { pageUrl } from '../utils/pageRoutes';
+
+const servicePages = {affiliate:'affiliateMarketing',smm:'socialMediaMarketing','email-sms':'emailSms','list-management':'listManagement','web-dev':'webDevelopment',crm:'crmConsultation'};
 
 const services = [
   { id: 'affiliate', title: 'Affiliate Marketing', lead: 'Affiliate', rest: 'Marketing', icon: 'Paper_Plane.png', image: 'Group 40135.png', color: '#6ba5ff', description: 'Performance-driven affiliate programs that help you acquire quality customers and scale faster.' },
@@ -160,7 +163,7 @@ function ServicePanel({ service, index, phase, active, reducedMotion }) {
       <motion.div className={styles.content} style={reducedMotion ? undefined : { y: contentY }}>
         <ServiceHeading service={service} index={index} phase={phase} reducedMotion={reducedMotion} />
         <p>{service.description}</p>
-        <a data-cta="dark" className={styles.learnMore} href="#audience" aria-label={`Learn more about ${service.title}`} tabIndex={active ? 0 : -1}>Learn More</a>
+        <a data-cta="dark" className={styles.learnMore} href={pageUrl(servicePages[service.id])} aria-label={`Learn more about ${service.title}`} tabIndex={active ? 0 : -1}>Learn More</a>
       </motion.div>
       <motion.img decoding="async" className={styles.artwork} style={reducedMotion ? undefined : { y: imageY, scale: imageScale }} src={publicAsset(`/image/Home/section2/${service.image}`)} alt="" />
     </motion.article>

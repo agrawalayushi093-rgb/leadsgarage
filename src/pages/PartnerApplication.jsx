@@ -11,6 +11,14 @@ export function AdvertiserApplication() { return <PartnerApplication variant="ad
 export default function PartnerApplication({ variant = 'advertiser' }) {
   const advertiser=variant==='advertiser';
   const [footerPolicy,setFooterPolicy]=useState(null);
+  useEffect(()=>{
+    if(location.hash !== '#application-details') return;
+    let disposed=false, frame=0;
+    const reveal=()=>{ if(!disposed) frame=requestAnimationFrame(()=>document.getElementById('application-details')?.scrollIntoView({block:'start',behavior:'instant'})); };
+    reveal();
+    document.fonts?.ready.then(reveal);
+    return()=>{disposed=true;cancelAnimationFrame(frame);};
+  },[]);
   useEffect(()=>{const previous=document.title;document.title=`${variant === 'publisher' ? 'Publisher' : 'Advertiser'} Application | Leads Garage`;return()=>{document.title=previous;};},[variant]);
   return <main className={`${styles.page} ${styles.referencePage} ${advertiser ? styles.advertiserPage : ''}`} data-polish-static>
     <section className={styles.hero} aria-labelledby="partner-application-title">

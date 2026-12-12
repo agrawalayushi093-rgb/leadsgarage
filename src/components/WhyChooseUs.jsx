@@ -143,9 +143,12 @@ export default function WhyChooseUs() {
       section.style.setProperty('--frame-height', `${height}px`);
       section.style.setProperty('--stack-reserve', `${strip * transitions}px`);
       section.style.setProperty('--stack-travel', `${travel}px`);
-      const availableHeight = Math.max(80, deck.clientHeight - strip * transitions);
+      const mobile=innerWidth<=767;
+      const headingHeight=section.querySelector('.why-heading').offsetHeight;
+      const availableHeight = Math.max(80, mobile ? height-nav-headingHeight-38-strip*transitions : deck.clientHeight-strip*transitions);
       const cardWidth = innerWidth < 640 ? deck.clientWidth : Math.min(deck.clientWidth, availableHeight * (1471 / 583));
-      const cardHeight = innerWidth < 640 ? availableHeight : cardWidth * (583 / 1471);
+      const copyHeight=Math.max(...copies.map(copy=>copy.offsetHeight));
+      const cardHeight = innerWidth < 640 ? Math.min(availableHeight,copyHeight+cardWidth*.72) : cardWidth * (583 / 1471);
       section.style.setProperty('--brand-card-width', `${cardWidth}px`);
       section.style.setProperty('--brand-card-height', `${cardHeight}px`);
       section.style.setProperty('--stack-bottom-space', `${Math.max(0, deck.clientHeight - cardHeight)}px`);

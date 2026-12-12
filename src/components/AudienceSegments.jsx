@@ -68,7 +68,7 @@ export default function AudienceSegments() {
      <div className={styles.copy}>
       <span className={styles.intro}>Are you a</span><h3>{card.title}</h3>
       <p className={styles.fullDescription}>{card.description}</p><p className={styles.compactDescription}>{card.compact}</p>
-      <a data-cta="brand" className={styles.connect} href={pageUrl(index === 0 ? 'publisherApplication' : 'advertiserApplication')}>Let’s connect <ArrowRight size={19} aria-hidden="true" /></a>
+      <a data-cta="brand" className={styles.connect} href={`${pageUrl(index === 0 ? 'publisherApplication' : 'advertiserApplication')}#application-details`}>Let’s connect <ArrowRight size={19} aria-hidden="true" /></a>
      </div>
      <img className={`${styles.illustration} ${index === 1 ? styles.advertiserIllustration : ''}`} src={publicAsset(`/image/Home/${card.image}`)} alt="" decoding="async" />
     </article>)}
