@@ -18,14 +18,14 @@ export default function WhyChooseUs() {
     const m=mobileMetrics.current;
     if(!m) return;
     if(performance.now()<mobileGestureLock.current) return;
-    mobileGestureLock.current=performance.now()+1250;
+    mobileGestureLock.current=performance.now()+1900;
     cancelAnimationFrame(mobileTransition.current);
     const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.nav;
     const from=scrollY;
     const to=start+m.travel*Math.max(0,Math.min(4,index))/4.85;
     const began=performance.now();
     const advance=time=>{
-      const progress=Math.min(1,(time-began)/1000);
+      const progress=Math.min(1,(time-began)/1600);
       const eased=progress<.5 ? 4*progress**3 : 1-(-2*progress+2)**3/2;
       scrollTo({top:from+(to-from)*eased,behavior:'instant'});
       mobileTransition.current=progress<1 ? requestAnimationFrame(advance) : 0;
@@ -112,7 +112,7 @@ export default function WhyChooseUs() {
       const delta = Math.min(250, previousTime ? time - previousTime : 16.67);
       previousTime = time;
       // Time-based damping feels the same on 60Hz and high-refresh displays.
-      current += (target - current) * (1 - Math.exp(-delta / (innerWidth<=767 ? 85 : 40)));
+      current += (target - current) * (1 - Math.exp(-delta / (innerWidth<=767 ? 110 : 40)));
       if (Math.abs(target - current) < .0005) current = target;
       paint(current);
       if (current !== target) frame = requestAnimationFrame(animate);
