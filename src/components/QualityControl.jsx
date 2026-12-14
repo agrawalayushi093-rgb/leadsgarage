@@ -48,7 +48,9 @@ export default function QualityControl() {
       frame = 0;
       if (preference.matches || manualSelection.current !== null) return;
       const progress = Math.max(0, Math.min(1, (top - element.getBoundingClientRect().top) / distance));
-      const index = Math.min(slides.length - 1, Math.floor(progress * slides.length));
+      const index = matchMedia('(max-width:767px)').matches
+        ? Math.round(progress * (slides.length - 1))
+        : Math.min(slides.length - 1, Math.floor(progress * slides.length));
       changeActive.current(index, 'scroll');
     };
     const scroll = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -220,7 +222,10 @@ export default function QualityControl() {
   }, []);
   const select = useCallback(index => {
     const next = Math.max(0, Math.min(slides.length - 1, index));
-    if (!changeActive.current(next)) return;
+    const mobile = matchMedia('(max-width:767px)').matches;
+    if (mobile) {
+      if (next !== activeRef.current && !changeActive.current(next)) return;
+    } else if (!changeActive.current(next)) return;
     manualSelection.current = next;
     pendingScroll.current = null;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -228,8 +233,8 @@ export default function QualityControl() {
     const top = parseFloat(getComputedStyle(element).getPropertyValue('--quality-top')) || 100;
     const start = scrollY + element.getBoundingClientRect().top - top;
     const distance = element.offsetHeight - innerHeight + top;
-    const progress = (next + .5) / slides.length;
-    if (matchMedia('(max-width:767px)').matches) window.scrollTo({top:start + distance * progress,behavior:'smooth'});
+    const progress = mobile ? next / (slides.length - 1) : (next + .5) / slides.length;
+    if (mobile) window.scrollTo({top:start + distance * progress,behavior:'smooth'});
     else window.dispatchEvent(new CustomEvent('page-scroll-to', {detail:{top:start + distance * progress}}));
   }, []);
   useMobileStepScroll(section, activeRef, slides.length, select, '--quality-top');

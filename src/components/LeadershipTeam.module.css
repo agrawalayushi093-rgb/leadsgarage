@@ -94,11 +94,11 @@
  background:var(--profile-contact-blue); color:white; box-shadow:0 4px 10px #163e7830;
 }
 .socialLinks { --profile-contact-blue:#0a66c2; }
-.linkedinGlyph { display:none; width:58%; height:58%; color:white; }
-@media(max-width:767px) {
- :global(#team).section .card .socialLinks .linkedinLegacy { display:none; }
- .linkedinGlyph { display:block; }
-}
+.linkedinGlyph { display:block; color:white; }
+:global(#team).section .card .socialLinks a,
+:global(#team).section .card .socialLinks button { grid-template-columns:1fr; grid-template-rows:1fr; padding:0; }
+:global(#team).section .card .socialLinks a svg,
+:global(#team).section .card .socialLinks button svg { display:block; width:58%; height:58%; }
 :global(#team).section .card .socialLinks a { background:var(--profile-contact-blue); }
 .extraContact svg { width:55%; height:55%; }
 :global(#team).section .card .extraContact:disabled { opacity:1; cursor:default; }

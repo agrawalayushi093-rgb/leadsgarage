@@ -1,10 +1,6 @@
 /* Shared interaction tokens. Page palettes and scroll timelines stay local. */
 @media(max-width:767px) {
-  [data-intro-overlay] { width:100vw; height:100dvh; background:#142258; }
-  [data-intro-overlay] video {
-    inset:0; width:100%; max-width:100%; height:100%;
-    transform:none; object-fit:cover; object-position:center;
-  }
+  [data-intro-overlay] { width:100vw; height:100dvh; }
   html[data-site-page] body #root [data-cloud-stage] [data-cloud-tags] { align-items:stretch !important; }
   html[data-site-page] body #root [data-cloud-stage] [data-cloud-tags]>li {
     box-sizing:border-box; display:flex; align-items:center;

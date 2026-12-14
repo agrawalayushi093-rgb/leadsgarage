@@ -35,32 +35,47 @@ function DefinitionStory() {
   const story = storyRef.current, frame = frameRef.current;
   const slides = [...frame.querySelectorAll('[data-definition-slide]')];
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const mobile = matchMedia('(max-width:767px)');
   let metrics = null, paintId = 0, layoutId = 0, disposed = false;
+  let currentProgress = null, previousTime = 0, layoutWidth = 0, layoutHeight = 0;
   const reset = () => {
+   cancelAnimationFrame(paintId); paintId=0;
    metrics = null;
+   currentProgress = null; previousTime = 0;
    story.removeAttribute('data-definition-pinned');
    ['--definition-height','--definition-top','--definition-distance'].forEach(name => story.style.removeProperty(name));
    slides.forEach(slide => { slide.removeAttribute('aria-hidden'); slide.removeAttribute('inert'); slide.style.removeProperty('opacity'); slide.style.removeProperty('translate'); });
   };
-  const paint = () => {
+  const paint = time => {
    paintId = 0;
    if (!metrics) return;
    const progress = Math.max(0, Math.min(1, (scrollY - metrics.start) / metrics.distance));
-   const blend = Math.max(0, Math.min(1, (progress - .25) / .5));
+   if(currentProgress === null) currentProgress = progress;
+   const elapsed = Math.min(64,previousTime ? time-previousTime : 16.67);
+   previousTime = time;
+   currentProgress += (progress-currentProgress)*(1-Math.exp(-elapsed/110));
+   if(Math.abs(progress-currentProgress)<.0005) currentProgress=progress;
+   const blend = Math.max(0, Math.min(1, (currentProgress - .25) / .5));
    const eased = blend * blend * (3 - 2 * blend);
    slides.forEach((slide, index) => {
-    slide.style.opacity = String(index ? eased : 1 - eased);
-    slide.style.translate = '0 ' + (index ? (1 - eased) * 28 : -eased * 28) + 'px';
+    // Native page scrolling reveals one complete slide at a time.
+    const fade = Math.max(0,Math.min(1,index ? (blend-.5)*2 : 1-blend*2));
+    const opacity = fade*fade*(3-2*fade);
+    slide.style.opacity = String(opacity);
+    slide.style.translate = '0 ' + (index ? (1 - eased) * (mobile.matches ? 12 : 28) : -eased * (mobile.matches ? 12 : 28)) + 'px';
     const hidden = index ? blend < .5 : blend >= .5;
     slide.setAttribute('aria-hidden', String(hidden));
     slide.toggleAttribute('inert', hidden);
    });
    story.dataset.definitionState = blend < .5 ? 'email' : 'sms';
+   if(currentProgress !== progress) paintId=requestAnimationFrame(paint);
+   else previousTime=0;
   };
   const layout = () => {
    layoutId = 0;
    if (disposed) return;
    reset();
+   layoutWidth=innerWidth; layoutHeight=innerHeight;
    if (reduced.matches) return;
    const top = Math.ceil(document.querySelector('.site-header-spacer')?.getBoundingClientRect().height || 80) + 12;
    const height = innerHeight - top - 16;
@@ -72,24 +87,29 @@ function DefinitionStory() {
    story.setAttribute('data-definition-pinned', '');
    if (slides.some(slide => slide.scrollHeight > height + 2)) { reset(); return; }
    metrics = {start:scrollY + story.getBoundingClientRect().top - top, distance};
-   paint();
+   paint(performance.now());
   };
   const requestLayout = () => { if (!disposed && !layoutId) layoutId = requestAnimationFrame(layout); };
   const scroll = () => { if (metrics && !paintId) paintId = requestAnimationFrame(paint); };
+  const resize = () => {
+   // Safari's collapsing address bar must not rebuild the pinned story mid-swipe.
+   if(mobile.matches && innerWidth===layoutWidth && Math.abs(innerHeight-layoutHeight)<140) return;
+   requestLayout();
+  };
   const observer = new ResizeObserver(requestLayout);
   const nav = document.querySelector('.site-header-spacer');
   if (nav) observer.observe(nav);
   const images = [...frame.querySelectorAll('img')];
   images.forEach(image => image.addEventListener('load', requestLayout));
   window.addEventListener('scroll', scroll, {passive:true});
-  window.addEventListener('resize', requestLayout);
+  window.addEventListener('resize', resize);
   reduced.addEventListener('change', requestLayout);
   document.fonts?.ready.then(requestLayout);
   layout();
   return () => {
    disposed = true; reset(); observer.disconnect(); cancelAnimationFrame(paintId); cancelAnimationFrame(layoutId);
    images.forEach(image => image.removeEventListener('load', requestLayout));
-   window.removeEventListener('scroll', scroll); window.removeEventListener('resize', requestLayout); reduced.removeEventListener('change', requestLayout);
+   window.removeEventListener('scroll', scroll); window.removeEventListener('resize', resize); reduced.removeEventListener('change', requestLayout);
   };
  }, []);
  return <section ref={storyRef} className={s.explanations} data-definition-story data-native-page-scroll aria-label="Email and SMS marketing explained">

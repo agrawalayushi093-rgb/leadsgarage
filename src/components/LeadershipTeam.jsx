@@ -114,7 +114,6 @@ export default function LeadershipTeam() {
                     className="w-11 h-11 rounded-full bg-[#1866E5] hover:bg-[#1253BE] text-white flex items-center justify-center shadow-md transition-transform duration-200 hover:scale-110"
                     aria-label={`${leader.name} LinkedIn`}
                   >
-                    <img className={styles.linkedinLegacy} src={publicAsset('/image/Home/linkedin.png')} alt=""/>
                     <svg className={styles.linkedinGlyph} viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.4 3a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2ZM3.6 9H7v12H3.6V9Zm5.7 0h3.3v1.6h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.3 4.3 5.3v7H17v-6.2c0-1.5 0-3.3-2-3.3s-2.3 1.6-2.3 3.2V21H9.3V9Z"/></svg>
                   </a>
                   <ContactAction href={leader.teams} label={`Chat with ${leader.name} on Microsoft Teams`}><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="19" cy="8" r="4" fill="currentColor"/><circle cx="27" cy="11" r="3" fill="currentColor"/><path d="M16 14h9v8a5 5 0 0 1-10 0v-7a1 1 0 0 1 1-1Zm10 1h4v6a4 4 0 0 1-4 4V15Z" fill="currentColor"/><rect x="2" y="11" width="16" height="17" rx="3" fill="var(--profile-contact-blue)" stroke="currentColor" strokeWidth="1.5"/><path d="M6 16h8M10 16v8" stroke="currentColor" strokeWidth="2"/></svg></ContactAction>
@@ -125,7 +124,7 @@ export default function LeadershipTeam() {
                     className="w-11 h-11 rounded-full bg-[#1866E5] hover:bg-[#1253BE] text-white flex items-center justify-center shadow-md transition-transform duration-200 hover:scale-110"
                     aria-label={`Email ${leader.name}`}
                   >
-                    <img src={publicAsset("/image/Home/email.png")} alt="" />
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8"/><path d="m4 7 6.6 5a2.3 2.3 0 0 0 2.8 0L20 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
                   </a>
                 </div>
               </div>

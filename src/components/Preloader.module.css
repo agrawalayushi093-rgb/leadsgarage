@@ -1,0 +1,6 @@
+.overlay { position:fixed; inset:0; z-index:2147483647; overflow:hidden; cursor:pointer; }
+.column { position:absolute; top:0; bottom:0; width:calc(100% / 6 + 1px); background:#fff; border-bottom:8px solid #1cd66c; box-sizing:border-box; }
+.logo { position:absolute; inset:0; display:grid; place-items:center; }
+.logo svg { display:block; width:min(620px,84vw); height:auto; overflow:visible; }
+.column { will-change:transform; backface-visibility:hidden; }
+.logo { will-change:transform,opacity; }

@@ -1,52 +1,46 @@
-import { publicAsset } from '../utils/publicAsset';
+import React, { useLayoutEffect, useCallback, useRef } from 'react';
 import { markIntroSeen } from '../utils/introSession';
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import animateIntro from '../utils/animateIntro';
+import logo from '../assets/intro-logo.svg?raw';
+import styles from './Preloader.module.css';
 
 export default function Preloader({ onComplete }) {
-  const [loading, setLoading] = useState(true);
-  const [mobile] = useState(() => matchMedia('(max-width:767px)').matches);
+  const root = useRef(null);
   const completed = useRef(false);
   const finish = useCallback(() => {
     if (completed.current) return;
     completed.current = true;
     markIntroSeen();
-    setLoading(false);
+    onComplete();
+  }, [onComplete]);
 
-  }, []);
-
-  useEffect(() => {
-    if (!loading) return;
-    const previousOverflow = document.body.style.overflow;
-    const previousRootOverflow = document.documentElement.style.overflow;
+  useLayoutEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+    const bodyOverflow = document.body.style.overflow;
+    const rootOverflow = document.documentElement.style.overflow;
+    const rootGutter = document.documentElement.style.scrollbarGutter;
+    document.documentElement.style.scrollbarGutter = 'stable';
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
-    // Release the page even if the media connection stalls.
-    const fallback = setTimeout(finish, 30000);
+    const fallback = setTimeout(finish, 8000);
+    let stop;
+    // Restore the original SVG when React replays effects in development.
+    root.current.querySelector('.logo').innerHTML = logo;
+    try { stop = animateIntro(root.current, finish); } catch { finish(); }
     return () => {
-      document.body.style.overflow = previousOverflow;
-      document.documentElement.style.overflow = previousRootOverflow;
       clearTimeout(fallback);
+      stop?.();
+      document.body.style.overflow = bodyOverflow;
+      document.documentElement.style.overflow = rootOverflow;
+      document.documentElement.style.scrollbarGutter = rootGutter;
     };
-  }, [loading, finish]);
+  }, [finish]);
 
-  return <AnimatePresence onExitComplete={onComplete}>
-    {loading && <motion.div
-      role="dialog" aria-modal="true" aria-label="Leads Garage intro video"
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: .35, ease: 'easeOut' } }}
-      data-intro-overlay className="fixed inset-0 z-[9999] overflow-hidden bg-black"
-    >
-      <video src={publicAsset(mobile ? '/image/load-mobile.mp4' : '/image/load.mp4')} autoPlay muted playsInline preload="auto"
-        aria-label="Leads Garage introduction"
-        className="absolute inset-0 block w-full h-full object-contain md:object-cover"
-        onEnded={finish} onError={finish}
-        onLoadedMetadata={event => { event.currentTarget.playbackRate = 2; }}
-        onCanPlay={event => {
-          event.currentTarget.playbackRate = 2;
-          event.currentTarget.play()?.catch(finish);
-        }}
-      />
-    </motion.div>}
-  </AnimatePresence>;
+  return <div ref={root} data-intro-overlay className={styles.overlay}
+    role="dialog" aria-modal="true" aria-label="Leads Garage introduction. Click to skip."
+    tabIndex={0} onClick={finish}
+    onKeyDown={event => { if (['Escape','Enter',' '].includes(event.key)) { event.preventDefault(); finish(); } }}>
+    {Array.from({length:6},(_,index)=><i className={styles.column} key={index} style={{left:(index*100/6)+'%'}} aria-hidden="true"/>)}
+    <div className={'logo '+styles.logo} aria-hidden="true" dangerouslySetInnerHTML={{__html:logo}}/>
+  </div>;
 }
