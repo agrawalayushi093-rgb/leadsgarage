@@ -85,6 +85,47 @@ export default function ServicesShowcase() {
     return () => { observer.disconnect(); animations.forEach(animation => animation.cancel()); };
   }, [reducedMotion]);
 
+  // Phones: native scroll-snap so one swipe of any length lands on exactly the next service.
+  // Snapping is only switched on while the card is pinned; the rest of the page scrolls freely.
+  useEffect(() => {
+    const section = trackRef.current, root = document.documentElement;
+    if (!section || reducedMotion) return;
+    let anchors = [], on = false, last = 0;
+    const clear = () => {
+      anchors.forEach(anchor => anchor.remove()); anchors = [];
+      if (on) { root.style.scrollSnapType = ''; on = false; }
+    };
+    const toggle = () => {
+      if (!anchors.length) return;
+      const offset = -section.getBoundingClientRect().top;
+      const want = offset >= -2 && offset < last - 8;
+      if (want !== on) { on = want; root.style.scrollSnapType = want ? 'y mandatory' : ''; }
+    };
+    const build = () => {
+      clear();
+      if (!matchMedia('(max-width:767px)').matches) return;
+      const travel = section.offsetHeight - window.innerHeight;
+      if (travel <= 0) return;
+      last = travel;
+      // One anchor per service plus one where the card unpins, so a long flick can still leave the section.
+      for (let i = 0; i <= services.length; i++) {
+        const anchor = document.createElement('div');
+        anchor.setAttribute('aria-hidden', 'true');
+        // 0.8 of each service's range: the heading fill is complete and the next service has not started.
+        anchor.style.cssText = `position:absolute;left:0;top:${i < services.length ? travel * (i + .8) / services.length : travel}px;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always;`;
+        section.appendChild(anchor); anchors.push(anchor);
+      }
+      toggle();
+    };
+    let width = innerWidth, height = innerHeight;
+    // Ignore the small height changes caused by the mobile browser bar.
+    const resize = () => { if (innerWidth === width && Math.abs(innerHeight - height) < 160) return; width = innerWidth; height = innerHeight; build(); };
+    build();
+    window.addEventListener('scroll', toggle, {passive:true});
+    window.addEventListener('resize', resize);
+    return () => { window.removeEventListener('scroll', toggle); window.removeEventListener('resize', resize); clear(); };
+  }, [reducedMotion]);
+
   const selectService = useCallback(index => {
     clearTimeout(menuTimer.current);
     setMenuTransition(true);

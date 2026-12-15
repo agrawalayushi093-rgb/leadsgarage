@@ -178,7 +178,7 @@
 /* Keep gradual fills without requiring an excessively long scroll track. */
 :global(#services).section { height:420svh; }
 /* Give each mobile service roughly a full screen of native scroll travel. */
-@media (max-width:767px) { :global(#services).section { height:calc(100svh + max(320px,50svh) * 6); } }
+@media (max-width:767px) { :global(#services).section { height:calc(100svh + max(280px,38svh) * 6); } }
 
 /* Readable, swipeable service navigation and a vertical panel on phones. */
 @media (max-width:639px) {

@@ -46,8 +46,34 @@ export default function QualityControl() {
     const element = section.current;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0, top = 100, distance = 1;
+    // Phones: native scroll-snap so one swipe of any length lands on exactly one card.
+    // Snapping is only switched on while the section is pinned; the page above and below scrolls freely.
+    const root = document.documentElement;
+    let anchors = [], snapOn = false;
+    const clearSnap = () => {
+      anchors.forEach(anchor => anchor.remove()); anchors = [];
+      if (snapOn) { root.style.scrollSnapType = ''; snapOn = false; }
+    };
+    const toggleSnap = () => {
+      if (!anchors.length) return;
+      const position = -element.getBoundingClientRect().top;
+      const want = position >= -top - 2 && position < distance - top - 8;
+      if (want !== snapOn) { snapOn = want; root.style.scrollSnapType = want ? 'y mandatory' : ''; }
+    };
+    const buildSnap = mobile => {
+      clearSnap();
+      if (!mobile || preference.matches) return;
+      if (getComputedStyle(element).position === 'static') element.style.position = 'relative';
+      for (let i = 0; i < slides.length; i++) {
+        const anchor = document.createElement('div');
+        anchor.setAttribute('aria-hidden', 'true');
+        anchor.style.cssText = `position:absolute;left:0;top:${distance * i / (slides.length - 1) - top}px;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always;`;
+        element.appendChild(anchor); anchors.push(anchor);
+      }
+    };
     const update = () => {
       frame = 0;
+      toggleSnap();
       if (preference.matches || manualSelection.current !== null) return;
       const progress = Math.max(0, Math.min(1, (top - element.getBoundingClientRect().top) / distance));
       const index = matchMedia('(max-width:767px)').matches
@@ -65,10 +91,12 @@ export default function QualityControl() {
       const referenceHeight = panelWidth >= 900 ? panelWidth * .575 : height - top - 20;
       element.style.setProperty('--quality-height', `${Math.max(220, Math.min(height - top - 20, referenceHeight))}px`);
       const mobile = matchMedia('(max-width: 767px)').matches;
-      const travelPerCard = mobile ? Math.max(600, height) : Math.max(160, height * .36);
+      const travelPerCard = mobile ? Math.max(260, height * .36) : Math.max(160, height * .36);
       element.style.setProperty('--quality-travel', `${travelPerCard * (slides.length - 1)}px`);
       element.style.setProperty('--active-card-width', `${Math.min(panelWidth >= 900 ? panelWidth * .336 : 460, panelWidth - 32)}px`);
       distance = Math.max(1, element.offsetHeight - height + top);
+      buildSnap(mobile);
+      toggleSnap();
       scroll();
     };
     const releaseManual = () => {
@@ -98,7 +126,7 @@ export default function QualityControl() {
     preference.addEventListener('change', layout);
     layout();
     return () => {
-      cancelAnimationFrame(frame); observer.disconnect();
+      cancelAnimationFrame(frame); observer.disconnect(); clearSnap();
       window.removeEventListener('scroll', scroll);
       window.removeEventListener('wheel', userScroll);
       window.removeEventListener('resize', resize);
