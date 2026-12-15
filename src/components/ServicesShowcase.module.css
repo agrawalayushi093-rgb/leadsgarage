@@ -275,3 +275,18 @@
  :global(#services).section > .frame::before { mix-blend-mode:normal; -webkit-mask-image:none; mask-image:none; opacity:.18; }
  .artwork { filter:none; }
 }
+
+/* Phones: the white pill is one persistent bar; only the service label slides and fades inside it,
+   so the white background never disappears while switching. */
+@media (max-width:639px) {
+ .menu { background:#fff; box-shadow:0 10px 18px #00000020; }
+ .menuHighlight { display:none; }
+ .menuItem { background:transparent; }
+ .menuItem:hover { background:transparent; }
+ .menuItem[aria-current="true"] { opacity:1; transform:none; }
+ .menuItem:not([aria-current="true"]) { opacity:0; transform:scale(.9); }
+}
+@media (max-width:639px) and (prefers-reduced-motion:no-preference) {
+ .menuItem { transition:opacity .38s cubic-bezier(.22,1,.36,1), transform .38s cubic-bezier(.22,1,.36,1); }
+ .menuItem[aria-current="true"] { transition-delay:.06s; }
+}
