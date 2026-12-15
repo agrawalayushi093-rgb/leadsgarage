@@ -36,7 +36,7 @@ export default function QualityControl() {
       return false;
     }
     if (index === activeRef.current) return false;
-    previous.current = cards.current.map(card => ({left:card.offsetLeft, width:card.offsetWidth}));
+    previous.current = cards.current.map(card => ({left:card.offsetLeft, width:card.offsetWidth, padding:getComputedStyle(card.querySelector('button')).padding}));
     transitioning.current = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     activeRef.current = index;
     setActive(index);
@@ -128,6 +128,19 @@ export default function QualityControl() {
       const options = {duration:mobile ? 650 : 560,easing:mobile ? 'cubic-bezier(.42,0,.2,1)' : 'cubic-bezier(.22,1,.36,1)'};
       track.style.willChange = 'transform';
       animations.push(track.animate([{transform:`translate3d(${from}px,0,0)`},{transform:`translate3d(${target}px,0,0)`}],options));
+      if (mobile) {
+        // Phones animate the real card width and text padding, so copy is never scaled or squeezed.
+        cards.current.forEach((element,index) => {
+          const old = previous.current[index], next = current[index];
+          if (old.width !== next.width) animations.push(element.animate([
+            {width:`${old.width}px`,flexBasis:`${old.width}px`},
+            {width:`${next.width}px`,flexBasis:`${next.width}px`}
+          ],options));
+          const copy = element.querySelector('button'), padding = getComputedStyle(copy).padding;
+          if (old.padding && old.padding !== padding) animations.push(copy.animate([{padding:old.padding},{padding}],options));
+        });
+        return;
+      }
       cards.current.forEach((element,index) => {
         const old = previous.current[index], next = current[index];
         if (old.left === next.left && old.width === next.width) return;

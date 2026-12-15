@@ -258,3 +258,14 @@
 @media(max-width:767px) and (prefers-reduced-motion:reduce) {
  :global(#quality).section > .panel { position:relative; }
 }
+
+/* Card colour cross-fades instead of snapping (a gradient cannot be transitioned directly). */
+.card::before { content:''; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(125deg,#235eea,#0a2e8a); opacity:0; pointer-events:none; }
+.active { background:white; }
+.cardCopy { position:relative; }
+@media(prefers-reduced-motion:no-preference) {
+ .card::before { transition:opacity 560ms cubic-bezier(.22,1,.36,1); }
+ :global(#quality) .card h3, :global(#quality) .card p { transition:color 560ms cubic-bezier(.22,1,.36,1); }
+ .card { transition:box-shadow 560ms cubic-bezier(.22,1,.36,1); }
+}
+.active::before { opacity:1; }
