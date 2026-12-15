@@ -94,7 +94,7 @@ export default function Navbar({ page = 'home' }) {
           </div> : feature(activeDropdown)}
         </div>
       </motion.div>}</AnimatePresence>
-      <AnimatePresence>{mobileMenuOpen && <motion.div id="mobile-navigation" className="lg:hidden bg-white px-4 pt-3 pb-6 shadow-xl overflow-hidden" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
+      <AnimatePresence>{mobileMenuOpen && <motion.div id="mobile-navigation" className={`${styles.mobileNavigation} bg-white px-4 pt-3 pb-6 shadow-xl`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
         <a href={pageLink('#hero')} onClick={close} className={styles.mobileTrigger}>Home</a>
         {Object.keys(menus).map(name => <div key={name}>
           <button type="button" className={styles.mobileTrigger} aria-expanded={mobileDropdown === name} aria-controls={`mobile-${name}`} onClick={() => setMobileDropdown(current => current === name ? null : name)}>{name}<ChevronDown size={18} style={{ transform: mobileDropdown === name ? 'rotate(180deg)' : undefined }} /></button>

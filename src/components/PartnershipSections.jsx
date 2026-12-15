@@ -6,6 +6,7 @@ import useHorizontalWheel from '../hooks/useHorizontalWheel';
 import AutoLoopRail from './AutoLoopRail';
 import { publicAsset } from '../utils/publicAsset';
 import styles from './PartnershipPage.module.css';
+import wheelEventTime from '../utils/wheelEventTime';
 
 const floatingIcons = ['Group 40197.png', 'Group 40195.png', 'Group 40198.png', 'Group 40196.png'];
 
@@ -109,7 +110,7 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
       if (event.ctrlKey || event.metaKey || matchMedia('(max-width:767px)').matches) return;
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
       if (!delta) return;
-      const now = performance.now();
+      const now = wheelEventTime(event);
       // A short quiet interval separates intentional wheel notches/swipes.
       // Continuous momentum remains one gesture, without a long cooldown.
       const fresh = now - lastEvent > 120;

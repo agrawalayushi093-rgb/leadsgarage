@@ -3,6 +3,9 @@ import { ArrowLeft, ArrowRight, CheckCheck, SlidersHorizontal, ChartLine, Blocks
 import { publicAsset } from '../utils/publicAsset';
 import styles from './QualityControl.module.css';
 import useMobileStepScroll from '../hooks/useMobileStepScroll';
+import stableViewportResize from '../utils/stableViewportResize';
+import wheelEventTime from '../utils/wheelEventTime';
+import newWheelGesture from '../utils/newWheelGesture';
 
 const slides = [
   { title: 'Quality Control', label: 'Protected impressions', description: 'Premium placements with every impression protected from bots, unsafe content, and domain-arbitrage traffic.', icon: CheckCheck, image: 'image 113.png' },
@@ -26,6 +29,8 @@ export default function QualityControl() {
   const previous = useRef(null);
   const trackPosition = useRef(0);
   const pendingScroll = useRef(null);
+  const pendingNavigation = useRef(null);
+  const navigationRef = useRef(() => {});
   const changeActive = useRef(() => {});
   changeActive.current = (index, source = 'navigation') => {
     if (transitioning.current) {
@@ -43,7 +48,7 @@ export default function QualityControl() {
     const element = section.current;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0, top = 100, distance = 1;
-    let gestureDirection = 0, lastStep = -Infinity;
+    let lastWheel = -Infinity, wheelClaimed = false;
     const update = () => {
       frame = 0;
       if (preference.matches || manualSelection.current !== null) return;
@@ -56,7 +61,7 @@ export default function QualityControl() {
     const scroll = () => { if (!frame) frame = requestAnimationFrame(update); };
     const layout = () => {
       const height = document.documentElement.clientHeight || innerHeight;
-      const nav = document.querySelector('.site-header nav')?.getBoundingClientRect().bottom || 80;
+      const nav = document.querySelector('.site-header-spacer')?.getBoundingClientRect().height || 80;
       top = Math.max(68, nav + 12);
       element.style.setProperty('--quality-top', `${top}px`);
       const panelWidth = viewport.current.clientWidth;
@@ -72,8 +77,8 @@ export default function QualityControl() {
     const releaseManual = () => {
       manualSelection.current = null;
     };
+    const cancelQueued = () => { pendingNavigation.current=null; pendingScroll.current=null; releaseManual(); };
     const move = direction => {
-      lastStep = performance.now();
       const next = activeRef.current + direction;
       const start = scrollY + element.getBoundingClientRect().top - top;
       let destination;
@@ -98,31 +103,39 @@ export default function QualityControl() {
       const enteringUp = rect.bottom < innerHeight - 2 && direction < 0 && rect.bottom - crossing >= innerHeight - 2;
       if (!enteringDown && !enteringUp && (rect.top > top + 2 || rect.bottom < innerHeight - 2)) { releaseManual(); return; }
       event.preventDefault();
-      if (transitioning.current) return;
-      if (gestureDirection && gestureDirection !== direction) lastStep = -Infinity;
-      gestureDirection = direction;
+      const now=wheelEventTime(event);
+      if(newWheelGesture(event,now,lastWheel)) wheelClaimed=false;
+      lastWheel=now;
+      if(wheelClaimed) return;
+      if(transitioning.current) {
+        wheelClaimed=true;
+        navigationRef.current(activeRef.current+direction);
+        return;
+      }
+      wheelClaimed=true;
       if (enteringDown || enteringUp) {
           const index = enteringDown ? 0 : slides.length - 1;
         manualSelection.current = index; changeActive.current(index);
-        lastStep = performance.now();
         const start = scrollY + rect.top - top;
         window.dispatchEvent(new CustomEvent('page-scroll-to',{detail:{top:start + distance * (index + .5) / slides.length}}));
         return;
       }
-      // Pace sustained input by the actual card transition, without waiting for wheel silence.
-      if (performance.now() - lastStep >= 560) move(direction);
+      move(direction);
     };
-    const keyboard = event => { if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) releaseManual(); };
+    const keyboard = event => { if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) cancelQueued(); };
     const observer = new ResizeObserver(layout);
     observer.observe(viewport.current);
-    const nav = document.querySelector('.site-header nav');
+    const nav = document.querySelector('.site-header-spacer');
     if (nav) observer.observe(nav);
     window.addEventListener('scroll', scroll, { passive:true });
     window.addEventListener('wheel', wheel, { passive:false, capture:true });
-    window.addEventListener('resize', layout);
-    const pointer = event => { if (!event.target.closest?.('#quality')) releaseManual(); };
+    const resize = stableViewportResize(layout);
+    window.addEventListener('resize', resize);
+    const pointer = event => { if (!event.target.closest?.('#quality')) cancelQueued(); };
+    const touch = event => { if(!event.target.closest?.('#quality')) cancelQueued(); else releaseManual(); };
     window.addEventListener('pointerdown', pointer, { passive:true });
-    window.addEventListener('touchstart', releaseManual, { passive:true });
+    window.addEventListener('touchstart', touch, { passive:true });
+    window.addEventListener('hashchange',cancelQueued);
     window.addEventListener('keydown', keyboard);
     preference.addEventListener('change', layout);
     layout();
@@ -130,9 +143,10 @@ export default function QualityControl() {
       cancelAnimationFrame(frame); observer.disconnect();
       window.removeEventListener('scroll', scroll);
       window.removeEventListener('wheel', wheel, true);
-      window.removeEventListener('resize', layout);
+      window.removeEventListener('resize', resize);
       window.removeEventListener('pointerdown', pointer);
-      window.removeEventListener('touchstart', releaseManual);
+      window.removeEventListener('touchstart', touch);
+      window.removeEventListener('hashchange',cancelQueued);
       window.removeEventListener('keydown', keyboard);
       preference.removeEventListener('change', layout);
     };
@@ -153,7 +167,7 @@ export default function QualityControl() {
       track.style.transform = `translate3d(${target}px,0,0)`;
       if (!animate || preference.matches || !previous.current) return;
       const mobile = matchMedia('(max-width:767px)').matches;
-      const options = {duration:mobile ? 950 : 560,easing:mobile ? 'cubic-bezier(.42,0,.2,1)' : 'cubic-bezier(.22,1,.36,1)'};
+      const options = {duration:mobile ? 650 : 560,easing:mobile ? 'cubic-bezier(.42,0,.2,1)' : 'cubic-bezier(.22,1,.36,1)'};
       track.style.willChange = 'transform';
       animations.push(track.animate([{transform:`translate3d(${from}px,0,0)`},{transform:`translate3d(${target}px,0,0)`}],options));
       cards.current.forEach((element,index) => {
@@ -172,6 +186,9 @@ export default function QualityControl() {
       previous.current = null;
       track.style.willChange = '';
       cards.current.forEach(card => { card.style.willChange = ''; });
+      const navigation=pendingNavigation.current;
+      pendingNavigation.current=null;
+      if(navigation!==null) { pendingScroll.current=null; navigationRef.current(navigation); return; }
       const next = pendingScroll.current;
       pendingScroll.current = null;
       if (next !== null) changeActive.current(next, 'scroll');
@@ -222,6 +239,12 @@ export default function QualityControl() {
   }, []);
   const select = useCallback(index => {
     const next = Math.max(0, Math.min(slides.length - 1, index));
+    if(transitioning.current) {
+      pendingNavigation.current=next===activeRef.current ? null : next;
+      manualSelection.current=next;
+      pendingScroll.current=null;
+      return;
+    }
     const mobile = matchMedia('(max-width:767px)').matches;
     if (mobile) {
       if (next !== activeRef.current && !changeActive.current(next)) return;
@@ -237,7 +260,9 @@ export default function QualityControl() {
     if (mobile) window.scrollTo({top:start + distance * progress,behavior:'smooth'});
     else window.dispatchEvent(new CustomEvent('page-scroll-to', {detail:{top:start + distance * progress}}));
   }, []);
-  useMobileStepScroll(section, activeRef, slides.length, select, '--quality-top');
+  navigationRef.current=select;
+  const releaseScroll=()=>{pendingNavigation.current=null;pendingScroll.current=null;manualSelection.current=null;};
+  useMobileStepScroll(section, activeRef, slides.length, select, '--quality-top',false,null,releaseScroll);
   return <section ref={section} id="quality" className={styles.section} aria-labelledby="quality-title">
     <div className={styles.panel}>
       <header className={styles.header}>

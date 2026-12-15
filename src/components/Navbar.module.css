@@ -90,6 +90,14 @@
  .header.header > nav > div > div:first-child > a > img { width:clamp(130px,38vw,160px); height:auto; }
 }
 .resources .linkGrid { padding: 22px 26px; }
+.mobileNavigation {
+  max-height: calc(100svh - 116px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 0 0 16px 16px;
+}
+@media (min-width:1101px) { .mobileNavigation { display:none; } }
 .resourceTitle { font-size: 26px; font-weight: 500; margin-bottom: 10px; }
 .resourceCards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; border-left: 1px solid #e7eef0; padding: 22px; }
 .resourceCards img { width: 100%; height: 180px; object-fit: contain; background: #eef2f7; border-radius: 12px; }

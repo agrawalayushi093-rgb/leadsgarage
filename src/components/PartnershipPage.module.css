@@ -659,6 +659,10 @@
 }
 
 .mobileProcessControls { display:none; }
+@media(max-width:767px) and (prefers-reduced-motion:no-preference) {
+ .howItWorks .stepCard[data-mobile-selected="true"] { animation:processStepEnter .36s cubic-bezier(.22,1,.36,1); }
+}
+@keyframes processStepEnter { from { opacity:.35; translate:0 10px; } to { opacity:1; translate:0 0; } }
 @media(max-width:767px) {
  :global(#root) .howItWorks .stepsTrack { display:block; overflow:visible; width:100%; height:auto; scroll-snap-type:none; touch-action:pan-y; padding:8px 0 16px; }
  :global(#root) .howItWorks .stepsTrack > .stepCard { width:100%; max-width:none; margin:0; position:relative; inset:auto; transform:none; }

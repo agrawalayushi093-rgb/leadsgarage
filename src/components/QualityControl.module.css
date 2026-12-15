@@ -125,7 +125,7 @@
 }
 
 @media(max-width:767px) and (prefers-reduced-motion:no-preference) {
- .phone,.progress::after,.progress button { transition-duration:950ms !important; }
+ .phone,.progress::after,.progress button { transition-duration:650ms !important; }
 }
 /* Movement is coordinated by one transform animation in QualityControl. */
 /* Clip neighbouring slides horizontally while allowing the phone and shadow above the row. */

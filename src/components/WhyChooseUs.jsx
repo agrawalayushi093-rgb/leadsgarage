@@ -1,6 +1,9 @@
 import { publicAsset } from '../utils/publicAsset';
 import React, { useEffect, useRef } from 'react';
 import useMobileStepScroll from '../hooks/useMobileStepScroll';
+import stableViewportResize from '../utils/stableViewportResize';
+import wheelEventTime from '../utils/wheelEventTime';
+import newWheelGesture from '../utils/newWheelGesture';
 
 
 import styles from './WhyChooseUs.module.css';
@@ -13,26 +16,67 @@ export default function WhyChooseUs() {
   const cardRefs = useRef([]);
   const mobileMetrics = useRef(null), mobileIndex = useRef(0);
   const mobileTransition = useRef(0);
-  const mobileGestureLock = useRef(0);
+  const exiting = useRef(false);
+  const coverProgress=useRef(0), repaint=useRef(()=>{});
+  const exitWheelOwned=useRef(false), exitWheelTime=useRef(-Infinity);
   const selectMobileCard = index => {
     const m=mobileMetrics.current;
     if(!m) return;
-    if(performance.now()<mobileGestureLock.current) return;
-    mobileGestureLock.current=performance.now()+1900;
+    exiting.current=false;
+    const next=Math.max(0,Math.min(4,index));
+    // Repeated entry events must not restart the same alignment every frame.
+    if(mobileTransition.current && next===mobileIndex.current) return;
+    mobileIndex.current=next;
     cancelAnimationFrame(mobileTransition.current);
     const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.nav;
     const from=scrollY;
-    const to=start+m.travel*Math.max(0,Math.min(4,index))/4;
+    const to=start+m.travel*next/m.duration;
     const began=performance.now();
+    const coverFrom=coverProgress.current;
     const advance=time=>{
-      const progress=Math.min(1,(time-began)/1600);
+      const progress=Math.min(1,(time-began)/700);
       const eased=progress<.5 ? 4*progress**3 : 1-(-2*progress+2)**3/2;
+      coverProgress.current=coverFrom*(1-eased);
       scrollTo({top:from+(to-from)*eased,behavior:'instant'});
+      repaint.current();
       mobileTransition.current=progress<1 ? requestAnimationFrame(advance) : 0;
     };
     mobileTransition.current=requestAnimationFrame(advance);
   };
-  useMobileStepScroll(sectionRef,mobileIndex,5,selectMobileCard,'--heading-top',false,mobileGestureLock);
+  const releaseScroll=(direction,source)=>{
+    if(direction>0 && mobileIndex.current===4) {
+      if(exiting.current) return true;
+      const next=sectionRef.current?.nextElementSibling, m=mobileMetrics.current;
+      if(!next || !m) return false;
+      cancelAnimationFrame(mobileTransition.current);
+      exiting.current=true;
+      exitWheelOwned.current=source==='wheel';
+      exitWheelTime.current=performance.now();
+      const from=scrollY;
+      const to=Math.max(from,Math.min(document.documentElement.scrollHeight-innerHeight,from+next.getBoundingClientRect().top-m.nav-24));
+      const began=performance.now();
+      const coverFrom=coverProgress.current;
+      const advance=time=>{
+        const progress=Math.min(1,(time-began)/900);
+        const cover=Math.min(1,progress/.3);
+        coverProgress.current=coverFrom+(1-coverFrom)*(cover*cover*(3-2*cover));
+        const leave=Math.max(0,(progress-.3)/.7);
+        const eased=leave<.5 ? 4*leave**3 : 1-(-2*leave+2)**3/2;
+        scrollTo({top:from+(to-from)*eased,behavior:'instant'});
+        repaint.current();
+        mobileTransition.current=progress<1 ? requestAnimationFrame(advance) : 0;
+        if(progress===1) exiting.current=false;
+      };
+      mobileTransition.current=requestAnimationFrame(advance);
+      return true;
+    }
+    cancelAnimationFrame(mobileTransition.current);
+    mobileTransition.current=0;
+    exiting.current=false;
+    exitWheelOwned.current=false;
+    return false;
+  };
+  useMobileStepScroll(sectionRef,mobileIndex,5,selectMobileCard,'--heading-top',true,null,releaseScroll);
   cardRefs.current = [];
 
   const addToCardRefs = (el) => {
@@ -84,7 +128,7 @@ export default function WhyChooseUs() {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
     const transitions = cards.length - 1;
-    const duration = transitions + .85;
+    const duration = transitions;
     let frame = 0;
     let layoutFrame = 0;
     let current = 0;
@@ -94,8 +138,8 @@ export default function WhyChooseUs() {
     let disposed = false;
 
     const paint = phase => {
-      if(innerWidth<=767) mobileIndex.current=Math.max(0,Math.min(transitions,Math.round(phase)));
-      const closing = innerWidth<=767 ? 0 : clamp((phase - transitions) / .5, 0, 1);
+      if(!mobileTransition.current) mobileIndex.current=Math.max(0,Math.min(transitions,Math.round(phase)));
+      const closing = coverProgress.current;
       flows.forEach((flow, index) => {
         const arrival = index === 0 ? 1 : clamp(phase - index + 1, 0, 1);
         const y = (1 - arrival) * metrics.incoming
@@ -106,13 +150,14 @@ export default function WhyChooseUs() {
         copies[index].style.removeProperty('transform');
       });
     };
+    repaint.current=()=>paint(current);
     const animate = time => {
       frame = 0;
       if (disposed || preference.matches) return;
       const delta = Math.min(250, previousTime ? time - previousTime : 16.67);
       previousTime = time;
       // Time-based damping feels the same on 60Hz and high-refresh displays.
-      current += (target - current) * (1 - Math.exp(-delta / (innerWidth<=767 ? 110 : 40)));
+      current += (target - current) * (1 - Math.exp(-delta / 60));
       if (Math.abs(target - current) < .0005) current = target;
       paint(current);
       if (current !== target) frame = requestAnimationFrame(animate);
@@ -135,7 +180,7 @@ export default function WhyChooseUs() {
         return;
       }
       const height = document.documentElement.clientHeight || innerHeight;
-      const navbarBottom = document.querySelector('.site-header nav')?.getBoundingClientRect().bottom || 0;
+      const navbarBottom = document.querySelector('.site-header-spacer')?.getBoundingClientRect().height || 0;
       const nav = Math.min(height * .3, Math.max(clamp(innerWidth * .07, 68, 110), navbarBottom + 12));
       const strip = innerWidth<=767 ? clamp(height * .012, 7, 10) : clamp(height * .028, 12, 30);
       const travel = Math.max(240, height * .62) * transitions + Math.max(160, height * .2);
@@ -151,15 +196,18 @@ export default function WhyChooseUs() {
       section.style.setProperty('--brand-card-width', `${cardWidth}px`);
       section.style.setProperty('--brand-card-height', `${cardHeight}px`);
       if(mobile) section.style.setProperty('--brand-stage-height', `${section.querySelector(`.${styles.stage}`).offsetHeight}px`);
-      section.style.setProperty('--stack-bottom-space', `${Math.max(0, deck.clientHeight - cardHeight)}px`);
+      // The last card sits below all four visible stack strips. Only remove
+      // unused space after that complete stack, never the strips themselves.
+      section.style.setProperty('--stack-bottom-space', `${Math.max(0, deck.clientHeight - cardHeight - strip * transitions)}px`);
       // All layout reads happen on resize, never in the animation loop.
       metrics = {
         nav, strip,
+        duration: mobile ? transitions : duration,
         travel: mobile ? travel : section.offsetHeight - height + nav,
         incoming: deck.clientHeight + 180,
         deckHeight: deck.clientHeight,
       };
-      mobileMetrics.current=innerWidth<=767 ? metrics : null;
+      mobileMetrics.current=metrics;
       target = clamp((nav - section.getBoundingClientRect().top) / metrics.travel, 0, 1) * (mobile ? transitions : duration);
       current = target;
       paint(current);
@@ -168,16 +216,35 @@ export default function WhyChooseUs() {
       if (!layoutFrame && !disposed) layoutFrame = requestAnimationFrame(layout);
     };
     const onPreferenceChange = () => {
+      releaseScroll();
       cancelAnimationFrame(frame); frame = 0;
       requestLayout();
     };
+    const interrupt = event => { if(!section.contains(event.target)) releaseScroll(); };
+    const exitWheel = event => {
+      if(!exitWheelOwned.current || event.ctrlKey || event.metaKey) return;
+      const now=wheelEventTime(event), fresh=newWheelGesture(event,now,exitWheelTime.current);
+      exitWheelTime.current=now;
+      if(fresh) {
+        if(exiting.current && event.deltaY>0 && section.contains(event.target)) { event.preventDefault(); event.stopPropagation(); return; }
+        releaseScroll(); return;
+      }
+      event.preventDefault(); event.stopPropagation();
+    };
+    const keyboard = event => { if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) releaseScroll(); };
     const observer = new ResizeObserver(requestLayout);
     observer.observe(section.querySelector('.why-heading'));
     observer.observe(deck);
-    const navbar = document.querySelector('.site-header nav');
+    const navbar = document.querySelector('.site-header-spacer');
     if (navbar) observer.observe(navbar);
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', requestLayout);
+    window.addEventListener('touchstart',interrupt,{passive:true});
+    window.addEventListener('pointerdown',interrupt,{passive:true});
+    window.addEventListener('wheel',interrupt,{passive:true});
+    window.addEventListener('wheel',exitWheel,{passive:false,capture:true});
+    window.addEventListener('keydown',keyboard);
+    const resize = stableViewportResize(()=>{releaseScroll();requestLayout();});
+    window.addEventListener('resize', resize);
     preference.addEventListener('change', onPreferenceChange);
     const images = [...section.querySelectorAll('img')];
     images.forEach(image => image.addEventListener('load', requestLayout));
@@ -185,14 +252,19 @@ export default function WhyChooseUs() {
     layout();
     return () => {
       disposed = true;
+      repaint.current=()=>{};
       cancelAnimationFrame(mobileTransition.current);
-      mobileGestureLock.current=0;
       mobileMetrics.current=null;
       cancelAnimationFrame(frame);
       cancelAnimationFrame(layoutFrame);
       observer.disconnect();
       window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', requestLayout);
+      window.removeEventListener('touchstart',interrupt);
+      window.removeEventListener('pointerdown',interrupt);
+      window.removeEventListener('wheel',interrupt);
+      window.removeEventListener('wheel',exitWheel,true);
+      window.removeEventListener('keydown',keyboard);
+      window.removeEventListener('resize', resize);
       preference.removeEventListener('change', onPreferenceChange);
       images.forEach(image => image.removeEventListener('load', requestLayout));
       flows.forEach(flow => flow.style.removeProperty('transform'));

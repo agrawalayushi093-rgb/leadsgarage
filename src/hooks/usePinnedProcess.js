@@ -1,4 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
+import stableViewportResize from '../utils/stableViewportResize';
+import wheelEventTime from '../utils/wheelEventTime';
 
 export default function usePinnedProcess(sectionRef, frameRef, trackRef, count, onIndexChange) {
  const metrics = useRef(null);
@@ -55,10 +57,10 @@ export default function usePinnedProcess(sectionRef, frameRef, trackRef, count, 
    const m = metrics.current, rect = section.getBoundingClientRect();
    if (!m || rect.top > m.top + 2 || rect.bottom < innerHeight - 24) return;
    event.preventDefault(); event.stopPropagation();
-   const now = performance.now();
+   const now = wheelEventTime(event);
    if (now - lastGesture > 220) { gestureClaimed = false; gestureDistance = 0; }
    lastGesture = now;
-   if (gestureClaimed) return;
+   if (gestureClaimed || wheelFrame) return;
    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
    gestureDistance += delta * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
    if (Math.abs(gestureDistance) < 4) return;
@@ -122,17 +124,18 @@ export default function usePinnedProcess(sectionRef, frameRef, trackRef, count, 
   const touchStart = event => {
    const m = metrics.current, r = section.getBoundingClientRect();
    touch = m && r.top <= m.top + 2 && r.bottom >= innerHeight - 24 && event.touches.length === 1
-    ? {x:event.touches[0].clientX,y:event.touches[0].clientY,dy:0} : null;
+    ? {x:event.touches[0].clientX,y:event.touches[0].clientY,dy:0,locked:!!wheelFrame} : null;
   };
   const touchMove = event => {
    if (!touch || event.touches.length !== 1) return;
    const dx = event.touches[0].clientX - touch.x, dy = event.touches[0].clientY - touch.y;
    if (Math.abs(dy) < 10 || Math.abs(dx) >= Math.abs(dy)) return;
+   if(touch.locked) { if(event.cancelable) event.preventDefault(); return; }
    const index = Math.round(railPosition / metrics.current.overflow * (count - 1));
    if ((index === 0 && dy > 0) || (index === count - 1 && dy < 0)) return;
-   event.preventDefault(); touch.dy = dy;
+   if(event.cancelable) event.preventDefault(); touch.dy = dy;
   };
-  const touchEnd = () => { const gesture = touch; touch = null; if (gesture && Math.abs(gesture.dy) >= 32) moveStep(gesture.dy < 0 ? 1 : -1); };
+  const touchEnd = () => { const gesture = touch; touch = null; if (gesture && !gesture.locked && Math.abs(gesture.dy) >= 32) moveStep(gesture.dy < 0 ? 1 : -1); };
   const touchCancel = () => { touch = null; };
   const observer = new ResizeObserver(requestLayout);
   observer.observe(track); observer.observe(frame.firstElementChild);
@@ -141,16 +144,18 @@ export default function usePinnedProcess(sectionRef, frameRef, trackRef, count, 
   frame.addEventListener('wheel',wheel,{passive:false});
   frame.addEventListener('touchstart',touchStart,{passive:true}); frame.addEventListener('touchmove',touchMove,{passive:false});
   frame.addEventListener('touchend',touchEnd,{passive:true}); frame.addEventListener('touchcancel',touchCancel,{passive:true});
-  window.addEventListener('pointerdown',stopWheel,{passive:true});
-  window.addEventListener('touchstart',stopWheel,{passive:true});
-  window.addEventListener('resize',requestLayout);
+  const interrupt = event => { if(!frame.contains(event.target)) stopWheel(); };
+  window.addEventListener('pointerdown',interrupt,{passive:true});
+  window.addEventListener('touchstart',interrupt,{passive:true});
+  const resize = stableViewportResize(requestLayout);
+  window.addEventListener('resize',resize);
   reduced.addEventListener('change',requestLayout);
   document.fonts?.ready.then(requestLayout);
   layout();
   return () => {
    disposed = true; observer.disconnect(); cancelAnimationFrame(paintId); cancelAnimationFrame(layoutId); reset();
-   window.removeEventListener('scroll',scroll); window.removeEventListener('resize',requestLayout);
-   frame.removeEventListener('wheel',wheel); window.removeEventListener('pointerdown',stopWheel); window.removeEventListener('touchstart',stopWheel);
+   window.removeEventListener('scroll',scroll); window.removeEventListener('resize',resize);
+   frame.removeEventListener('wheel',wheel); window.removeEventListener('pointerdown',interrupt); window.removeEventListener('touchstart',interrupt);
    frame.removeEventListener('touchstart',touchStart); frame.removeEventListener('touchmove',touchMove); frame.removeEventListener('touchend',touchEnd); frame.removeEventListener('touchcancel',touchCancel);
    reduced.removeEventListener('change',requestLayout);
   };

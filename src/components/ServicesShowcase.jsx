@@ -120,10 +120,9 @@ export default function ServicesShowcase() {
 }
 
 function ServiceMenuItem({ item, index, phase, active, onSelect, reducedMotion }) {
-  const opacity = useServiceOpacity(index, phase);
   return (
     <button type="button" className={styles.menuItem} aria-current={active ? 'true' : undefined} aria-controls={`service-${item.id}`} onClick={() => onSelect(index)}>
-      <motion.span className={styles.menuHighlight} style={{ opacity:reducedMotion ? (active ? 1 : 0) : opacity }} aria-hidden="true" />
+      <motion.span className={styles.menuHighlight} animate={{opacity:active ? 1 : 0}} transition={{duration:reducedMotion ? 0 : .25}} aria-hidden="true" />
       <span className={styles.icon}><img src={publicAsset(`/image/Home/section2/${item.icon}`)} alt="" /></span>
       <span>{item.title}</span>
     </button>
@@ -154,12 +153,13 @@ function HighlightWord({ word, index, count, progress, reducedMotion }) {
 function ServicePanel({ service, index, phase, active, reducedMotion }) {
   // Menu highlight, artwork and background share the same transition window.
   const range = [index - 0.12, index + 0.12, index + 0.88, index + 1.12];
-  const opacity = useServiceOpacity(index, phase);
   const contentY = useTransform(phase, range, [index === 0 ? 0 : 12, 0, 0, index === 5 ? 0 : -12]);
   const imageY = useTransform(phase, range, [index === 0 ? 0 : 18, 0, 0, index === 5 ? 0 : -18]);
   const imageScale = useTransform(phase, range, [index === 0 ? 1 : 0.985, 1, 1, index === 5 ? 1 : 1.015]);
   return (
-    <motion.article id={`service-${service.id}`} className={styles.servicePanel} aria-labelledby={`heading-${service.id}`} aria-hidden={!active} inert={!active ? '' : undefined} style={{ color:'#ffffff', opacity: reducedMotion ? (active ? 1 : 0) : opacity, pointerEvents: active ? 'auto' : 'none' }}>
+    <motion.article id={`service-${service.id}`} className={styles.servicePanel} aria-labelledby={`heading-${service.id}`} aria-hidden={!active} inert={!active ? '' : undefined}
+      initial={false} animate={{opacity:active ? 1 : 0}} transition={{duration:reducedMotion ? 0 : .22,delay:active && !reducedMotion ? .16 : 0}}
+      style={{ color:'#ffffff', pointerEvents: active ? 'auto' : 'none' }}>
       <motion.div className={styles.content} style={reducedMotion ? undefined : { y: contentY }}>
         <ServiceHeading service={service} index={index} phase={phase} reducedMotion={reducedMotion} />
         <p>{service.description}</p>

@@ -3,6 +3,7 @@ import heroStyles from './AffiliateHero.module.css';
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import usePageScroll from '../hooks/usePageScroll';
 import useMobileStepScroll from '../hooks/useMobileStepScroll';
+import stableViewportResize from '../utils/stableViewportResize';
 import { ArrowLeft, ArrowRight, ChartNoAxesCombined, Expand, Gauge, Handshake, Headphones, Link, Mail, MessageSquare, PhoneCall, ShieldCheck, SlidersHorizontal, Target, UsersRound, Zap } from 'lucide-react';
 import { RequirementsSection } from '../components/PartnershipSections';
 import DashboardCTA from '../components/DashboardCTA';
@@ -46,7 +47,7 @@ const reasonIcons = ['shield-check.png', 'target.png', 'gauge.png', 'chart-line.
 function ChannelShowcase() {
   const sectionRef = useRef(null), frameRef = useRef(null), viewportRef = useRef(null), trackRef = useRef(null);
   const mobileMetrics=useRef(null), mobileIndex=useRef(0);
-  const selectMobileCard=index=>{const m=mobileMetrics.current;if(!m)return;const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.top;scrollTo({top:start+m.distance*Math.max(0,Math.min(5,index))/5,behavior:'smooth'});};
+  const selectMobileCard=index=>{const m=mobileMetrics.current;if(!m)return;const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.top;scrollTo({top:start+m.distance*Math.max(0,Math.min(5,index))/m.phases,behavior:'smooth'});};
   useMobileStepScroll(sectionRef,mobileIndex,6,selectMobileCard,'--channels-pin-top');
   useLayoutEffect(() => {
     const section = sectionRef.current, frame = frameRef.current, viewport = viewportRef.current, track = trackRef.current;
@@ -62,7 +63,7 @@ function ChannelShowcase() {
       previousTime = time;
       current += (target - current) * (1 - Math.exp(-elapsed / (mobile.matches ? 85 : 40)));
       if (Math.abs(target - current) < .0005) current = target;
-      if(mobile.matches) mobileIndex.current=Math.max(0,Math.min(transitions,Math.round(current)));
+      mobileIndex.current=Math.max(0,Math.min(transitions,Math.round(current)));
       const closing = mobile.matches ? 0 : Math.max(0, Math.min(1, (current - transitions) / .5));
       cards.forEach((card,index) => {
         const arrival = index === 0 ? 1 : Math.max(0, Math.min(1, current - index + 1));
@@ -105,8 +106,8 @@ function ChannelShowcase() {
       const distance = Math.max(240, innerHeight * .62) * transitions + Math.max(160, innerHeight * .2);
       section.style.setProperty('--channels-distance', distance + 'px');
       section.setAttribute('data-channels-pinned', '');
-      metrics = {top, distance, strip, incoming:windowHeight + 180};
-      mobileMetrics.current=mobile.matches ? metrics : null;
+      metrics = {top, distance, strip, incoming:windowHeight + 180, phases:mobile.matches ? transitions : duration};
+      mobileMetrics.current=metrics;
       current = target = Math.max(0, Math.min(1, (top - section.getBoundingClientRect().top) / distance)) * (mobile.matches ? transitions : duration);
       paint(performance.now());
     };
@@ -121,7 +122,8 @@ function ChannelShowcase() {
     cards.forEach(card => observer.observe(card)); observer.observe(frame.firstElementChild);
     const nav = document.querySelector('.site-header-spacer'); if (nav) observer.observe(nav);
     window.addEventListener('scroll', scroll, {passive:true});
-    window.addEventListener('resize', requestLayout);
+    const resize = stableViewportResize(requestLayout);
+    window.addEventListener('resize', resize);
     reduced.addEventListener('change', requestLayout);
     desktop.addEventListener('change', requestLayout);
     mobile.addEventListener('change', requestLayout);
@@ -129,7 +131,7 @@ function ChannelShowcase() {
     layout();
     return () => {
       disposed = true; reset(); observer.disconnect(); cancelAnimationFrame(paintId); cancelAnimationFrame(layoutId);
-      window.removeEventListener('scroll', scroll); window.removeEventListener('resize', requestLayout);
+      window.removeEventListener('scroll', scroll); window.removeEventListener('resize', resize);
       reduced.removeEventListener('change', requestLayout); desktop.removeEventListener('change', requestLayout);
       mobile.removeEventListener('change',requestLayout);
     };

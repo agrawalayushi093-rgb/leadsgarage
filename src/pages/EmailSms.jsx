@@ -3,6 +3,7 @@ import { ArrowRight, Heart } from 'lucide-react';
 import TypingHighlight from '../components/TypingHighlight';
 import { SiteFooter } from '../components/PartnershipSections';
 import usePageScroll from '../hooks/usePageScroll';
+import stableViewportResize from '../utils/stableViewportResize';
 import { publicAsset } from '../utils/publicAsset';
 import shared from '../components/PartnershipPage.module.css';
 import s from './EmailSms.module.css';
@@ -35,47 +36,57 @@ function DefinitionStory() {
   const story = storyRef.current, frame = frameRef.current;
   const slides = [...frame.querySelectorAll('[data-definition-slide]')];
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-  const mobile = matchMedia('(max-width:767px)');
   let metrics = null, paintId = 0, layoutId = 0, disposed = false;
-  let currentProgress = null, previousTime = 0, layoutWidth = 0, layoutHeight = 0;
+  let shown = 0, desired = 0, switching = false, animations = [];
+  const show = (index, immediate = false) => {
+   desired = index;
+   if (switching && !immediate) return;
+   const apply = selected => slides.forEach((slide,i) => {
+    slide.style.opacity = i === selected ? '1' : '0';
+    slide.style.transform = 'translate3d(0,0,0)';
+    slide.setAttribute('aria-hidden',String(i !== selected));
+    slide.toggleAttribute('inert',i !== selected);
+   });
+   if (immediate) { animations.forEach(a=>a.cancel()); animations=[]; switching=false; shown=index; apply(index); }
+   else if (index !== shown) {
+    switching=true;
+    const outgoing=slides[shown], incoming=slides[index];
+    const out=outgoing.animate([{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:'translate3d(0,-10px,0)'}],{duration:180,easing:'ease-in',fill:'forwards'});
+    animations=[out];
+    out.finished.then(()=>{
+     if(disposed || !metrics) return;
+     shown=index; apply(index); incoming.style.opacity='0';
+     out.cancel();
+     const enter=incoming.animate([{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+     animations=[enter];
+     return enter.finished.then(()=>{
+      if(disposed || !metrics) return;
+      apply(shown); enter.cancel(); animations=[]; switching=false;
+      if(desired !== shown) show(desired);
+     });
+    }).catch(()=>{});
+   }
+   story.dataset.definitionState=index ? 'sms' : 'email';
+  };
   const reset = () => {
    cancelAnimationFrame(paintId); paintId=0;
    metrics = null;
-   currentProgress = null; previousTime = 0;
+   animations.forEach(a=>a.cancel()); animations=[]; switching=false;
    story.removeAttribute('data-definition-pinned');
    ['--definition-height','--definition-top','--definition-distance'].forEach(name => story.style.removeProperty(name));
-   slides.forEach(slide => { slide.removeAttribute('aria-hidden'); slide.removeAttribute('inert'); slide.style.removeProperty('opacity'); slide.style.removeProperty('translate'); });
+   slides.forEach(slide => { slide.removeAttribute('aria-hidden'); slide.removeAttribute('inert'); slide.style.removeProperty('opacity'); slide.style.removeProperty('transform'); });
   };
-  const paint = time => {
+  const paint = () => {
    paintId = 0;
    if (!metrics) return;
    const progress = Math.max(0, Math.min(1, (scrollY - metrics.start) / metrics.distance));
-   if(currentProgress === null) currentProgress = progress;
-   const elapsed = Math.min(64,previousTime ? time-previousTime : 16.67);
-   previousTime = time;
-   currentProgress += (progress-currentProgress)*(1-Math.exp(-elapsed/110));
-   if(Math.abs(progress-currentProgress)<.0005) currentProgress=progress;
-   const blend = Math.max(0, Math.min(1, (currentProgress - .25) / .5));
-   const eased = blend * blend * (3 - 2 * blend);
-   slides.forEach((slide, index) => {
-    // Native page scrolling reveals one complete slide at a time.
-    const fade = Math.max(0,Math.min(1,index ? (blend-.5)*2 : 1-blend*2));
-    const opacity = fade*fade*(3-2*fade);
-    slide.style.opacity = String(opacity);
-    slide.style.translate = '0 ' + (index ? (1 - eased) * (mobile.matches ? 12 : 28) : -eased * (mobile.matches ? 12 : 28)) + 'px';
-    const hidden = index ? blend < .5 : blend >= .5;
-    slide.setAttribute('aria-hidden', String(hidden));
-    slide.toggleAttribute('inert', hidden);
-   });
-   story.dataset.definitionState = blend < .5 ? 'email' : 'sms';
-   if(currentProgress !== progress) paintId=requestAnimationFrame(paint);
-   else previousTime=0;
+   // A small dead band prevents trackpad jitter from repeatedly reversing slides.
+   show(progress>.56 ? 1 : progress<.44 ? 0 : desired);
   };
   const layout = () => {
    layoutId = 0;
    if (disposed) return;
    reset();
-   layoutWidth=innerWidth; layoutHeight=innerHeight;
    if (reduced.matches) return;
    const top = Math.ceil(document.querySelector('.site-header-spacer')?.getBoundingClientRect().height || 80) + 12;
    const height = innerHeight - top - 16;
@@ -87,15 +98,11 @@ function DefinitionStory() {
    story.setAttribute('data-definition-pinned', '');
    if (slides.some(slide => slide.scrollHeight > height + 2)) { reset(); return; }
    metrics = {start:scrollY + story.getBoundingClientRect().top - top, distance};
-   paint(performance.now());
+   show((scrollY-metrics.start)/distance>.5 ? 1 : 0,true);
   };
   const requestLayout = () => { if (!disposed && !layoutId) layoutId = requestAnimationFrame(layout); };
   const scroll = () => { if (metrics && !paintId) paintId = requestAnimationFrame(paint); };
-  const resize = () => {
-   // Safari's collapsing address bar must not rebuild the pinned story mid-swipe.
-   if(mobile.matches && innerWidth===layoutWidth && Math.abs(innerHeight-layoutHeight)<140) return;
-   requestLayout();
-  };
+  const resize = stableViewportResize(requestLayout);
   const observer = new ResizeObserver(requestLayout);
   const nav = document.querySelector('.site-header-spacer');
   if (nav) observer.observe(nav);
