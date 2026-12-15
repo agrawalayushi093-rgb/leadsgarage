@@ -2,11 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import '../components/CloudSections.css';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import Footer from './Footer';
-import useHorizontalWheel from '../hooks/useHorizontalWheel';
+import usePinnedProcess from '../hooks/usePinnedProcess';
 import AutoLoopRail from './AutoLoopRail';
 import { publicAsset } from '../utils/publicAsset';
 import styles from './PartnershipPage.module.css';
-import wheelEventTime from '../utils/wheelEventTime';
 
 const floatingIcons = ['Group 40197.png', 'Group 40195.png', 'Group 40198.png', 'Group 40196.png'];
 
@@ -44,7 +43,10 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
   const active = useRef(0);
   const swipe = useRef(null);
   const programmaticUntil = useRef(0);
-  const cancelWheel = useHorizontalWheel(track, {enabled:scrollOnWheel && !wheelOneStep, speed:wheelSpeed, captureHorizontal:wheelHorizontal});
+  const section = useRef(null);
+  const frame = useRef(null);
+  // Vertical page scroll moves the rail; wheel and touch input are never intercepted.
+  const pinnedNavigate = usePinnedProcess(section, frame, track, steps.length, index => { active.current = index; setActiveStep(index); }, scrollOnWheel);
   useEffect(() => {
     if (!scrollOnWheel || !track.current) return;
     const element = track.current;
@@ -57,8 +59,8 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
     return () => observer.disconnect();
   }, [scrollOnWheel]);
   const goToStep = useCallback(index => {
-    cancelWheel();
     const next = Math.max(0, Math.min(steps.length - 1, index));
+    if (pinnedNavigate(next - active.current)) return;
     if (matchMedia('(max-width:767px)').matches) {
       active.current = next;
       setActiveStep(next);
@@ -79,7 +81,7 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
     }
     active.current = next;
     setActiveStep(next);
-  }, [steps.length, cancelWheel]);
+  }, [steps.length, pinnedNavigate]);
   useEffect(()=>{
     const element=track.current;
     let gesture=null;
@@ -90,8 +92,8 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
       const horizontal=Math.abs(dx)>Math.abs(dy),delta=horizontal ? dx : dy;
       if(Math.abs(delta)<10)return;
       const rect=element.getBoundingClientRect(),nav=document.querySelector('.site-header-spacer')?.getBoundingClientRect().height || 80;
-      // Vertical swipes belong to the card only when it fits fully on screen.
-      if(!horizontal && (rect.top<nav || rect.bottom>innerHeight-55))return;
+      // Vertical swipes always scroll the page.
+      if(!horizontal)return;
       const next=gesture.index+(delta<0?1:-1);
       if(next<0 || next>=steps.length)return;
       if(event.cancelable)event.preventDefault();
@@ -102,34 +104,6 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
     element.addEventListener('touchstart',start,{passive:true});element.addEventListener('touchmove',move,{passive:false});element.addEventListener('touchend',end,{passive:true});element.addEventListener('touchcancel',cancel,{passive:true});
     return()=>{element.removeEventListener('touchstart',start);element.removeEventListener('touchmove',move);element.removeEventListener('touchend',end);element.removeEventListener('touchcancel',cancel);};
   },[steps.length,goToStep]);
-  useEffect(() => {
-    const element = track.current;
-    if (!wheelOneStep || !element) return;
-    let lastEvent = -Infinity, claimed = false, distance = 0;
-    const wheel = event => {
-      if (event.ctrlKey || event.metaKey || matchMedia('(max-width:767px)').matches) return;
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      if (!delta) return;
-      const now = wheelEventTime(event);
-      // A short quiet interval separates intentional wheel notches/swipes.
-      // Continuous momentum remains one gesture, without a long cooldown.
-      const fresh = now - lastEvent > 120;
-      lastEvent = now;
-      if (fresh) { claimed = false; distance = 0; }
-      // Consume the remainder of an accepted gesture, including trackpad inertia.
-      if (claimed) { event.preventDefault(); event.stopPropagation(); return; }
-      const direction = Math.sign(delta);
-      if ((direction < 0 && active.current === 0) || (direction > 0 && active.current === steps.length - 1)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      distance += delta * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientWidth : 1);
-      if (Math.abs(distance) < 8) return;
-      claimed = true;
-      goToStep(active.current + Math.sign(distance));
-    };
-    element.addEventListener('wheel', wheel, {passive:false});
-    return () => element.removeEventListener('wheel', wheel);
-  }, [wheelOneStep, steps.length, goToStep]);
   // Allow natural vertical page scrolling; horizontal carousel navigation is handled via
   // native touch/trackpad swipe, arrow buttons, and keyboard controls.
   const syncStep = () => {
@@ -142,7 +116,8 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
     active.current = nearest;
     setActiveStep(nearest);
   };
-  return <section className={`${styles.container} ${styles.howItWorks} ${className}`} aria-labelledby="steps-title" data-process-reveal={scrollOnWheel ? '' : undefined}>
+  return <section ref={section} className={`${styles.container} ${styles.howItWorks} ${className}`} aria-labelledby="steps-title" data-process-reveal={scrollOnWheel ? '' : undefined} data-native-page-scroll={scrollOnWheel ? '' : undefined}>
+    <div ref={frame} className={styles.processFrame}>
     <div className={styles.sectionHeader}><h2 id="steps-title">{title}</h2></div>
     <div ref={track} className={`${styles.stepsTrack} ${styles.hiddenScrollbars}`} onScroll={syncStep} role="region" aria-label={label} tabIndex={0}
     onKeyDown={event => {
@@ -161,6 +136,7 @@ export function HowItWorks({ steps, artworkAssets, curveAssets, title = 'How It 
       <span aria-live="polite">{String(activeStep + 1).padStart(2,'0')} / {String(steps.length).padStart(2,'0')}</span>
       <button type="button" aria-label="Next process step" disabled={activeStep === steps.length - 1} onClick={() => goToStep(active.current + 1)}><ArrowRight size={20}/></button>
     </nav>
+    </div>
   </section>;
 }
 

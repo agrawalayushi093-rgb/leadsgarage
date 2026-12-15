@@ -566,7 +566,7 @@
 
 /* Static Core Strengths cards: no pinning or scroll-driven transformations. */
 @media(min-width:768px) {
- :global(#web-development-main) .strengthList { width:min(100%,clamp(700px,58vw,1104px)); max-height:clamp(340px,31vw,595px); overflow-y:auto; margin:32px auto 0; gap:12px; padding-bottom:12px; scroll-snap-type:none; }
+ :global(#web-development-main) .strengthList { width:min(100%,clamp(700px,58vw,1104px)); max-height:none; overflow:visible; -webkit-mask-image:none; mask-image:none; margin:32px auto 0; gap:12px; padding-bottom:12px; scroll-snap-type:none; }
  :global(#web-development-main) .strengthCard { min-height:0; padding:clamp(24px,3dvh,36px) 6%; transition:none; transform:none; }
  :global(#web-development-main) .strengthCard > img { max-height:clamp(180px,26dvh,290px); transition:none; transform:none; }
  :global(#web-development-main) .strengthCard:hover,:global(#web-development-main) .strengthCard:hover > img { transform:none; }

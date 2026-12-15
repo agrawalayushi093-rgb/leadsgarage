@@ -3,7 +3,9 @@ import { useEffect } from 'react';
 // One wheel animator for the page. Touch, keyboard, nested panels and reduced motion stay native.
 export default function usePageScroll() {
  useEffect(() => {
-  const nativeRegions = [...document.querySelectorAll('[data-native-page-scroll]')];
+  // Pinned stories are scroll-driven and never intercept input, so smoothing stays on across them.
+  // Bypassing smoothing inside them stopped an in-flight animation dead at the section edge.
+  const nativeRegions = [];
   let nativeRanges = [];
   const isNativeRegion = () => nativeRanges.some(range => scrollY >= range.start && scrollY <= range.end);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');

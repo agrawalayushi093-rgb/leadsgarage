@@ -1,6 +1,5 @@
 import TypingHighlight from '../components/TypingHighlight';
 import usePageScroll from '../hooks/usePageScroll';
-import usePinnedStrengths from '../hooks/usePinnedStrengths';
 import usePinnedCapabilities from '../hooks/usePinnedCapabilities';
 import usePinnedProcess from '../hooks/usePinnedProcess';
 import React, { useEffect, useRef, useState } from 'react';
@@ -42,7 +41,6 @@ export default function WebDevelopment() {
   const strengthsSection = useRef(null);
   const strengthsFrame = useRef(null);
   const strengthsTrack = useRef(null);
-  usePinnedStrengths(strengthsSection, strengthsFrame, strengthsTrack);
   const capabilitiesSection = useRef(null);
   const capabilitiesFrame = useRef(null);
   usePinnedCapabilities(capabilitiesSection, capabilitiesFrame);
@@ -166,16 +164,16 @@ export default function WebDevelopment() {
       </section>
 
       <div className={styles.curvedArea}>
-        <section ref={strengthsSection} className={styles.strengths} aria-labelledby="strengths-title" data-native-page-scroll><div ref={strengthsFrame} className={styles.strengthFrame}>
+        <section ref={strengthsSection} className={styles.strengths} aria-labelledby="strengths-title"><div ref={strengthsFrame} className={styles.strengthFrame}>
           <header className={styles.strengthHeading}><h2 id="strengths-title">Our Core Strengths</h2>
           <p>Everything you need to fill your sales pipeline with ready-to-buy prospects.</p></header>
-          <div className={styles.strengthWindow}><div ref={strengthsTrack} className={styles.strengthList} data-native-scroll role="region" aria-label="Core strengths" tabIndex={0}>{strengths.map(([title, description, image, alt], index) => <article key={title} className={`${styles.strengthCard} ${styles[`strength${index}`]}`}>
+          <div className={styles.strengthWindow}><div ref={strengthsTrack} className={styles.strengthList} role="region" aria-label="Core strengths" tabIndex={0}>{strengths.map(([title, description, image, alt], index) => <article key={title} className={`${styles.strengthCard} ${styles[`strength${index}`]}`}>
             <div><h3>{title}</h3><p>{description}</p></div>
             <img src={webAsset(image)} width="410" height="302" alt={alt} loading="lazy" />
           </article>)}</div></div></div>
         </section>
 
-        <section ref={capabilitiesSection} data-native-scroll tabIndex={0} className={styles.capabilities} aria-labelledby="capabilities-title" data-native-page-scroll><div ref={capabilitiesFrame} className={styles.capabilitiesFrame}>
+        <section ref={capabilitiesSection} tabIndex={0} data-native-page-scroll className={styles.capabilities} aria-labelledby="capabilities-title"><div ref={capabilitiesFrame} className={styles.capabilitiesFrame}>
           <div className={styles.capabilityHeading} data-capability-heading><h2 id="capabilities-title">What We <br />Can Develop</h2><p>Flexible solutions tailored to<br />your goals and KPIs.</p></div>
           {capabilities.map(([icon, title, color], i) => <article data-capability-card key={title} style={{'--capability-row':Math.floor(i / 2)}} className={styles[`capability${i}`]}><span style={color ? { background: color } : undefined}>{typeof icon === 'string' ? <img src={webAsset(icon)} width="126" height="126" alt="" /> : React.createElement(icon, { size: 34, strokeWidth: 1.8, 'aria-hidden': true })}</span><h3>{title}</h3><p>High-impact strategies designed to deliver consistent results for your specific business goals.</p></article>)}</div>
         </section>
@@ -191,7 +189,7 @@ export default function WebDevelopment() {
           className={styles.processTrack}
           tabIndex={0}
           aria-label="Development process steps"
-          data-native-scroll
+         
           onKeyDown={event => {
             if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
               event.preventDefault(); scrollProcess(event.key === 'ArrowRight' ? 1 : -1);

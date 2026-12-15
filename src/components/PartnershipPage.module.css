@@ -672,3 +672,9 @@
  .mobileProcessControls button { display:grid; place-items:center; width:44px; height:44px; background:white; color:#255ff3; border:1px solid #dce5f5; border-radius:50%; }
  .mobileProcessControls button:disabled { opacity:.35; }
 }
+
+/* How It Works: vertical page scroll drives the horizontal rail while the frame stays pinned. */
+.howItWorks[data-process-pinned] { height:calc(var(--process-frame-height) + var(--process-travel)); min-height:0; margin-block:clamp(24px,3vw,48px); padding-block:0; }
+.howItWorks[data-process-pinned] .processFrame { position:sticky; top:var(--process-pin-top); height:var(--process-frame-height); display:flex; flex-direction:column; justify-content:center; }
+.howItWorks[data-process-pinned] .stepsTrack { overflow-x:hidden; overflow-y:hidden; scroll-snap-type:none; scroll-behavior:auto; touch-action:pan-y; flex-shrink:0; }
+.howItWorks[data-process-pinned] .stepCard { scroll-snap-align:none; }
