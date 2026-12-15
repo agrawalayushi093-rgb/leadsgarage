@@ -100,7 +100,32 @@ export default function WhyChooseUs() {
       if (current !== target) frame = requestAnimationFrame(animate);
       else previousTime = 0;
     };
+    // Phones: native scroll-snap makes one swipe land on exactly one card. Snapping is only
+    // switched on while the stack is pinned, so the rest of the page scrolls freely.
+    const root = document.documentElement;
+    let snapAnchors = [], snapOn = false;
+    const clearSnap = () => {
+      snapAnchors.forEach(anchor => anchor.remove()); snapAnchors = [];
+      if (snapOn) { root.style.scrollSnapType = ''; snapOn = false; }
+    };
+    const buildSnap = mobile => {
+      clearSnap();
+      if (!mobile || preference.matches) return;
+      for (let i = 0; i <= transitions; i++) {
+        const anchor = document.createElement('div');
+        anchor.setAttribute('aria-hidden', 'true');
+        anchor.style.cssText = `position:absolute;left:0;top:${metrics.travel * i / transitions - metrics.nav}px;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always;`;
+        section.appendChild(anchor); snapAnchors.push(anchor);
+      }
+    };
+    const toggleSnap = () => {
+      if (!snapAnchors.length) return;
+      const offset = metrics.nav - section.getBoundingClientRect().top;
+      const want = offset >= -2 && offset < metrics.travel - 8;
+      if (want !== snapOn) { snapOn = want; root.style.scrollSnapType = want ? 'y mandatory' : ''; }
+    };
     const update = () => {
+      toggleSnap();
       if (preference.matches || disposed) return;
       target = clamp((metrics.nav - section.getBoundingClientRect().top) / metrics.travel, 0, 1) * (innerWidth<=767 ? transitions : duration);
       // Large scrollbar/touch jumps should catch up without a long animation tail.
@@ -111,6 +136,7 @@ export default function WhyChooseUs() {
       layoutFrame = 0;
       if (disposed) return;
       if (preference.matches) {
+        clearSnap();
         flows.forEach(flow => flow.style.removeProperty('transform'));
         surfaces.forEach(surface => surface.style.removeProperty('transform'));
         copies.forEach(copy => copy.style.removeProperty('transform'));
@@ -145,6 +171,8 @@ export default function WhyChooseUs() {
         deckHeight: deck.clientHeight,
       };
       mobileMetrics.current=metrics;
+      buildSnap(mobile);
+      toggleSnap();
       target = clamp((nav - section.getBoundingClientRect().top) / metrics.travel, 0, 1) * (mobile ? transitions : duration);
       current = target;
       paint(current);
@@ -176,6 +204,7 @@ export default function WhyChooseUs() {
       mobileMetrics.current=null;
       cancelAnimationFrame(frame);
       cancelAnimationFrame(layoutFrame);
+      clearSnap();
       observer.disconnect();
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', resize);

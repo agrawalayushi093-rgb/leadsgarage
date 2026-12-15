@@ -178,7 +178,7 @@
 /* Keep gradual fills without requiring an excessively long scroll track. */
 :global(#services).section { height:420svh; }
 /* Give each mobile service roughly a full screen of native scroll travel. */
-@media (max-width:767px) { :global(#services).section { height:calc(100svh + max(440px,72svh) * 6); } }
+@media (max-width:767px) { :global(#services).section { height:calc(100svh + max(320px,50svh) * 6); } }
 
 /* Readable, swipeable service navigation and a vertical panel on phones. */
 @media (max-width:639px) {
@@ -268,4 +268,10 @@
  .menuHighlight { box-shadow:none; }
  .menuItem[aria-current="true"]:not(:focus-visible) { outline:none !important; box-shadow:none; }
  .menuItem:focus-visible { outline-offset:-4px !important; }
+}
+
+/* Phones: drop the blended, masked texture layer behind the pinned card (repaints on every scroll frame). */
+@media (max-width:767px) {
+ :global(#services).section > .frame::before { mix-blend-mode:normal; -webkit-mask-image:none; mask-image:none; opacity:.18; }
+ .artwork { filter:none; }
 }

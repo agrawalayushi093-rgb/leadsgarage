@@ -8,6 +8,9 @@ import { pageUrl } from '../utils/pageRoutes';
 
 const servicePages = {affiliate:'affiliateMarketing',smm:'socialMediaMarketing','email-sms':'emailSms','list-management':'listManagement','web-dev':'webDevelopment',crm:'crmConsultation'};
 
+// Phones get snappier, lighter transitions so the section keeps up with the finger.
+const phone = typeof matchMedia === 'function' && matchMedia('(max-width:767px)').matches;
+
 const services = [
   { id: 'affiliate', title: 'Affiliate Marketing', lead: 'Affiliate', rest: 'Marketing', icon: 'Paper_Plane.png', image: 'Group 40135.png', color: '#6ba5ff', description: 'Performance-driven affiliate programs that help you acquire quality customers and scale faster.' },
   { id: 'smm', title: 'Social Media Marketing', lead: 'Social', rest: 'Media Marketing', icon: 'Users_Group.png', image: 'Group 40042 (2).png', color: '#30a5ff', description: 'Build your presence and connect with customers through social campaigns that drive real engagement.' },
@@ -130,7 +133,7 @@ function ServiceMenuItem({ item, index, phase, active, onSelect, reducedMotion }
 
 function ServiceHeading({ service, index, phase, reducedMotion }) {
   const reveal = useTransform(phase, [index + 0.14, index + 0.76], [0, 1]);
-  const smoothReveal = useSpring(reveal, {stiffness:65, damping:22, mass:1});
+  const smoothReveal = useSpring(reveal, phone ? {stiffness:420, damping:42, mass:.8} : {stiffness:65, damping:22, mass:1});
 
   const words = service.title.split(' ');
   return (
@@ -157,7 +160,7 @@ function ServicePanel({ service, index, phase, active, reducedMotion }) {
   const imageScale = useTransform(phase, range, [index === 0 ? 1 : 0.985, 1, 1, index === 5 ? 1 : 1.015]);
   return (
     <motion.article id={`service-${service.id}`} className={styles.servicePanel} aria-labelledby={`heading-${service.id}`} aria-hidden={!active} inert={!active ? '' : undefined}
-      initial={false} animate={{opacity:active ? 1 : 0}} transition={{duration:reducedMotion ? 0 : .22,delay:active && !reducedMotion ? .16 : 0}}
+      initial={false} animate={{opacity:active ? 1 : 0}} transition={{duration:reducedMotion ? 0 : phone ? .14 : .22,delay:active && !reducedMotion && !phone ? .16 : 0}}
       style={{ color:'#ffffff', pointerEvents: active ? 'auto' : 'none' }}>
       <motion.div className={styles.content} style={reducedMotion ? undefined : { y: contentY }}>
         <ServiceHeading service={service} index={index} phase={phase} reducedMotion={reducedMotion} />
