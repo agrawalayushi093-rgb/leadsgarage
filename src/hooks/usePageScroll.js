@@ -8,7 +8,7 @@ export default function usePageScroll() {
   const isNativeRegion = () => nativeRanges.some(range => scrollY >= range.start && scrollY <= range.end);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  let frame = 0, target = scrollY, position = scrollY, lastPosition = scrollY, previousTime = 0, damping = 95;
+  let frame = 0, target = scrollY, position = scrollY, lastPosition = scrollY, previousTime = 0, damping = 80;
   let navigation = null;
   const cancel = () => { cancelAnimationFrame(frame); frame = 0; previousTime = 0; navigation = null; };
   const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
@@ -48,14 +48,14 @@ export default function usePageScroll() {
    if (getComputedStyle(document.body).overflow === 'hidden' || getComputedStyle(document.documentElement).overflow === 'hidden') { cancel(); return; }
    if (hasNativePanel(event.target, event.deltaY)) { cancel(); return; }
    if (navigation) cancel();
-   damping = 95;
+   damping = 80;
    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
    if (!frame) { target = scrollY; position = scrollY; lastPosition = scrollY; }
-   // Bound the unconsumed wheel distance, so momentum cannot queue whole sections.
+   // Bound the unconsumed wheel distance so fast spinning keeps up without overshooting for long.
    const direction = Math.sign(delta);
    if (Math.sign(target - position) !== direction) target = position;
-   const step = Math.sign(delta) * Math.min(Math.abs(delta), 160);
-   const pendingLimit = Math.min(240, innerHeight * .3);
+   const step = Math.sign(delta) * Math.min(Math.abs(delta), 240);
+   const pendingLimit = Math.min(1100, innerHeight * 1.2);
    const destination = clamp(Math.max(position - pendingLimit, Math.min(position + pendingLimit, target + step)));
    if (destination === target && !frame) return;
    target = destination;

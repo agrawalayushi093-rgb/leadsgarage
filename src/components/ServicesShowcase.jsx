@@ -3,7 +3,7 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { motion, useScroll, useTransform, useSpring, useReducedMotion, useMotionValueEvent } from 'framer-motion';
 
 import styles from './ServicesShowcase.module.css';
-import useMobileStepScroll from '../hooks/useMobileStepScroll';
+import scrollPageTo from '../utils/scrollPageTo';
 import { pageUrl } from '../utils/pageRoutes';
 
 const servicePages = {affiliate:'affiliateMarketing',smm:'socialMediaMarketing','email-sms':'emailSms','list-management':'listManagement','web-dev':'webDevelopment',crm:'crmConsultation'};
@@ -82,7 +82,7 @@ export default function ServicesShowcase() {
     return () => { observer.disconnect(); animations.forEach(animation => animation.cancel()); };
   }, [reducedMotion]);
 
-  const selectService = useCallback((index, smooth = false) => {
+  const selectService = useCallback(index => {
     clearTimeout(menuTimer.current);
     setMenuTransition(true);
     menuTimer.current = setTimeout(() => setMenuTransition(false), 500);
@@ -90,13 +90,12 @@ export default function ServicesShowcase() {
     const top = window.scrollY + track.getBoundingClientRect().top;
     const distance = track.offsetHeight - window.innerHeight;
     const destination = top + distance * ((index + 0.8) / 6);
-    // Explicit menu navigation moves directly within the pinned frame. Wheel/touch stay native.
-    window.scrollTo({top:destination,behavior:smooth && !reducedMotion ? 'smooth' : 'instant'});
+    // Menu clicks ease to the chosen service. Wheel and touch are never intercepted.
+    scrollPageTo(destination);
   }, [reducedMotion]);
-  useMobileStepScroll(trackRef, activeRef, services.length, selectService, '--sticky-top', true);
 
   return (
-    <section data-native-page-scroll id="services" ref={trackRef} className={styles.section} aria-labelledby="services-heading">
+    <section id="services" ref={trackRef} className={styles.section} aria-labelledby="services-heading">
       <div className={styles.frame}>
         <div className={styles.heading}>
           <span className={styles.eyebrow}>Our Services</span>

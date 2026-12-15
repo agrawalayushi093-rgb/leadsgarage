@@ -1,9 +1,6 @@
 import { publicAsset } from '../utils/publicAsset';
 import React, { useEffect, useRef } from 'react';
-import useMobileStepScroll from '../hooks/useMobileStepScroll';
 import stableViewportResize from '../utils/stableViewportResize';
-import wheelEventTime from '../utils/wheelEventTime';
-import newWheelGesture from '../utils/newWheelGesture';
 
 
 import styles from './WhyChooseUs.module.css';
@@ -16,67 +13,7 @@ export default function WhyChooseUs() {
   const cardRefs = useRef([]);
   const mobileMetrics = useRef(null), mobileIndex = useRef(0);
   const mobileTransition = useRef(0);
-  const exiting = useRef(false);
   const coverProgress=useRef(0), repaint=useRef(()=>{});
-  const exitWheelOwned=useRef(false), exitWheelTime=useRef(-Infinity);
-  const selectMobileCard = index => {
-    const m=mobileMetrics.current;
-    if(!m) return;
-    exiting.current=false;
-    const next=Math.max(0,Math.min(4,index));
-    // Repeated entry events must not restart the same alignment every frame.
-    if(mobileTransition.current && next===mobileIndex.current) return;
-    mobileIndex.current=next;
-    cancelAnimationFrame(mobileTransition.current);
-    const start=scrollY+sectionRef.current.getBoundingClientRect().top-m.nav;
-    const from=scrollY;
-    const to=start+m.travel*next/m.duration;
-    const began=performance.now();
-    const coverFrom=coverProgress.current;
-    const advance=time=>{
-      const progress=Math.min(1,(time-began)/700);
-      const eased=progress<.5 ? 4*progress**3 : 1-(-2*progress+2)**3/2;
-      coverProgress.current=coverFrom*(1-eased);
-      scrollTo({top:from+(to-from)*eased,behavior:'instant'});
-      repaint.current();
-      mobileTransition.current=progress<1 ? requestAnimationFrame(advance) : 0;
-    };
-    mobileTransition.current=requestAnimationFrame(advance);
-  };
-  const releaseScroll=(direction,source)=>{
-    if(direction>0 && mobileIndex.current===4) {
-      if(exiting.current) return true;
-      const next=sectionRef.current?.nextElementSibling, m=mobileMetrics.current;
-      if(!next || !m) return false;
-      cancelAnimationFrame(mobileTransition.current);
-      exiting.current=true;
-      exitWheelOwned.current=source==='wheel';
-      exitWheelTime.current=performance.now();
-      const from=scrollY;
-      const to=Math.max(from,Math.min(document.documentElement.scrollHeight-innerHeight,from+next.getBoundingClientRect().top-m.nav-24));
-      const began=performance.now();
-      const coverFrom=coverProgress.current;
-      const advance=time=>{
-        const progress=Math.min(1,(time-began)/900);
-        const cover=Math.min(1,progress/.3);
-        coverProgress.current=coverFrom+(1-coverFrom)*(cover*cover*(3-2*cover));
-        const leave=Math.max(0,(progress-.3)/.7);
-        const eased=leave<.5 ? 4*leave**3 : 1-(-2*leave+2)**3/2;
-        scrollTo({top:from+(to-from)*eased,behavior:'instant'});
-        repaint.current();
-        mobileTransition.current=progress<1 ? requestAnimationFrame(advance) : 0;
-        if(progress===1) exiting.current=false;
-      };
-      mobileTransition.current=requestAnimationFrame(advance);
-      return true;
-    }
-    cancelAnimationFrame(mobileTransition.current);
-    mobileTransition.current=0;
-    exiting.current=false;
-    exitWheelOwned.current=false;
-    return false;
-  };
-  useMobileStepScroll(sectionRef,mobileIndex,5,selectMobileCard,'--heading-top',true,null,releaseScroll);
   cardRefs.current = [];
 
   const addToCardRefs = (el) => {
@@ -216,34 +153,16 @@ export default function WhyChooseUs() {
       if (!layoutFrame && !disposed) layoutFrame = requestAnimationFrame(layout);
     };
     const onPreferenceChange = () => {
-      releaseScroll();
       cancelAnimationFrame(frame); frame = 0;
       requestLayout();
     };
-    const interrupt = event => { if(!section.contains(event.target)) releaseScroll(); };
-    const exitWheel = event => {
-      if(!exitWheelOwned.current || event.ctrlKey || event.metaKey) return;
-      const now=wheelEventTime(event), fresh=newWheelGesture(event,now,exitWheelTime.current);
-      exitWheelTime.current=now;
-      if(fresh) {
-        if(exiting.current && event.deltaY>0 && section.contains(event.target)) { event.preventDefault(); event.stopPropagation(); return; }
-        releaseScroll(); return;
-      }
-      event.preventDefault(); event.stopPropagation();
-    };
-    const keyboard = event => { if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) releaseScroll(); };
     const observer = new ResizeObserver(requestLayout);
     observer.observe(section.querySelector('.why-heading'));
     observer.observe(deck);
     const navbar = document.querySelector('.site-header-spacer');
     if (navbar) observer.observe(navbar);
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('touchstart',interrupt,{passive:true});
-    window.addEventListener('pointerdown',interrupt,{passive:true});
-    window.addEventListener('wheel',interrupt,{passive:true});
-    window.addEventListener('wheel',exitWheel,{passive:false,capture:true});
-    window.addEventListener('keydown',keyboard);
-    const resize = stableViewportResize(()=>{releaseScroll();requestLayout();});
+    const resize = stableViewportResize(requestLayout);
     window.addEventListener('resize', resize);
     preference.addEventListener('change', onPreferenceChange);
     const images = [...section.querySelectorAll('img')];
@@ -259,11 +178,6 @@ export default function WhyChooseUs() {
       cancelAnimationFrame(layoutFrame);
       observer.disconnect();
       window.removeEventListener('scroll', update);
-      window.removeEventListener('touchstart',interrupt);
-      window.removeEventListener('pointerdown',interrupt);
-      window.removeEventListener('wheel',interrupt);
-      window.removeEventListener('wheel',exitWheel,true);
-      window.removeEventListener('keydown',keyboard);
       window.removeEventListener('resize', resize);
       preference.removeEventListener('change', onPreferenceChange);
       images.forEach(image => image.removeEventListener('load', requestLayout));

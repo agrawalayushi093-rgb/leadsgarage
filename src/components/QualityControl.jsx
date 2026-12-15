@@ -2,10 +2,8 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCheck, SlidersHorizontal, ChartLine, Blocks, ChartPie } from 'lucide-react';
 import { publicAsset } from '../utils/publicAsset';
 import styles from './QualityControl.module.css';
-import useMobileStepScroll from '../hooks/useMobileStepScroll';
 import stableViewportResize from '../utils/stableViewportResize';
-import wheelEventTime from '../utils/wheelEventTime';
-import newWheelGesture from '../utils/newWheelGesture';
+import scrollPageTo from '../utils/scrollPageTo';
 
 const slides = [
   { title: 'Quality Control', label: 'Protected impressions', description: 'Premium placements with every impression protected from bots, unsafe content, and domain-arbitrage traffic.', icon: CheckCheck, image: 'image 113.png' },
@@ -48,7 +46,6 @@ export default function QualityControl() {
     const element = section.current;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0, top = 100, distance = 1;
-    let lastWheel = -Infinity, wheelClaimed = false;
     const update = () => {
       frame = 0;
       if (preference.matches || manualSelection.current !== null) return;
@@ -78,49 +75,10 @@ export default function QualityControl() {
       manualSelection.current = null;
     };
     const cancelQueued = () => { pendingNavigation.current=null; pendingScroll.current=null; releaseManual(); };
-    const move = direction => {
-      const next = activeRef.current + direction;
-      const start = scrollY + element.getBoundingClientRect().top - top;
-      let destination;
-      if (next < 0 || next >= slides.length) {
-        releaseManual();
-        destination = next < 0 ? start - 80 : start + distance + 80;
-      } else {
-        manualSelection.current = next;
-        changeActive.current(next);
-        destination = start + distance * (next + .5) / slides.length;
-      }
-      window.dispatchEvent(new CustomEvent('page-scroll-to',{detail:{top:destination}}));
-    };
-    const wheel = event => {
-      if (preference.matches || !matchMedia('(hover: hover) and (pointer: fine)').matches || event.ctrlKey || event.metaKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-      if (event.target instanceof Element && event.target.closest('.site-header,[role="dialog"],input,textarea,select,[data-native-scroll]')) return;
-      const rect = element.getBoundingClientRect();
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
-      const direction = Math.sign(delta);
-      const crossing = direction * Math.min(Math.abs(delta), 240);
-      const enteringDown = rect.top > top + 2 && direction > 0 && rect.top - crossing <= top + 2;
-      const enteringUp = rect.bottom < innerHeight - 2 && direction < 0 && rect.bottom - crossing >= innerHeight - 2;
-      if (!enteringDown && !enteringUp && (rect.top > top + 2 || rect.bottom < innerHeight - 2)) { releaseManual(); return; }
-      event.preventDefault();
-      const now=wheelEventTime(event);
-      if(newWheelGesture(event,now,lastWheel)) wheelClaimed=false;
-      lastWheel=now;
-      if(wheelClaimed) return;
-      if(transitioning.current) {
-        wheelClaimed=true;
-        navigationRef.current(activeRef.current+direction);
-        return;
-      }
-      wheelClaimed=true;
-      if (enteringDown || enteringUp) {
-          const index = enteringDown ? 0 : slides.length - 1;
-        manualSelection.current = index; changeActive.current(index);
-        const start = scrollY + rect.top - top;
-        window.dispatchEvent(new CustomEvent('page-scroll-to',{detail:{top:start + distance * (index + .5) / slides.length}}));
-        return;
-      }
-      move(direction);
+    // The user taking over with wheel/touch hands control back to the scroll position.
+    const userScroll = event => {
+      if (event.target instanceof Element && event.target.closest('.site-header')) return;
+      releaseManual();
     };
     const keyboard = event => { if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) cancelQueued(); };
     const observer = new ResizeObserver(layout);
@@ -128,7 +86,7 @@ export default function QualityControl() {
     const nav = document.querySelector('.site-header-spacer');
     if (nav) observer.observe(nav);
     window.addEventListener('scroll', scroll, { passive:true });
-    window.addEventListener('wheel', wheel, { passive:false, capture:true });
+    window.addEventListener('wheel', userScroll, { passive:true });
     const resize = stableViewportResize(layout);
     window.addEventListener('resize', resize);
     const pointer = event => { if (!event.target.closest?.('#quality')) cancelQueued(); };
@@ -142,7 +100,7 @@ export default function QualityControl() {
     return () => {
       cancelAnimationFrame(frame); observer.disconnect();
       window.removeEventListener('scroll', scroll);
-      window.removeEventListener('wheel', wheel, true);
+      window.removeEventListener('wheel', userScroll);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointerdown', pointer);
       window.removeEventListener('touchstart', touch);
@@ -257,12 +215,9 @@ export default function QualityControl() {
     const start = scrollY + element.getBoundingClientRect().top - top;
     const distance = element.offsetHeight - innerHeight + top;
     const progress = mobile ? next / (slides.length - 1) : (next + .5) / slides.length;
-    if (mobile) window.scrollTo({top:start + distance * progress,behavior:'smooth'});
-    else window.dispatchEvent(new CustomEvent('page-scroll-to', {detail:{top:start + distance * progress}}));
+    scrollPageTo(start + distance * progress);
   }, []);
   navigationRef.current=select;
-  const releaseScroll=()=>{pendingNavigation.current=null;pendingScroll.current=null;manualSelection.current=null;};
-  useMobileStepScroll(section, activeRef, slides.length, select, '--quality-top',false,null,releaseScroll);
   return <section ref={section} id="quality" className={styles.section} aria-labelledby="quality-title">
     <div className={styles.panel}>
       <header className={styles.header}>

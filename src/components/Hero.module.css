@@ -32,7 +32,7 @@
 @media (min-width: 1024px) and (max-width: 1600px) {
   .hero[data-mac-desktop="true"] .panel { aspect-ratio: 744 / 325; }
   .hero[data-mac-desktop="true"] .panel .leftCard,
-  .hero[data-mac-desktop="true"] .panel .rightCard { height: 18.71cqw; }
+  .hero[data-mac-desktop="true"] .panel .rightCard { height: auto; }
 }
 
 .background, .scene { position: absolute; inset: 0; pointer-events: none; }
@@ -128,32 +128,30 @@
   object-fit: contain;
   pointer-events: none;
 }
-.card { z-index: 2; border: 4px solid #fff; border-radius: 16px; background: #fff; overflow: hidden; box-shadow: 0 10px 24px #0002; }
+.card { z-index: 2; border: max(3px, .3cqw) solid #fff; border-radius: 7% / 5.6%; background: #fff; overflow: hidden; box-shadow: none; }
 .decoration { z-index: 4; width: clamp(85px, 11cqw, 150px); height: clamp(85px, 11cqw, 150px); }
 .decoration .floatArtwork { height: 100%; object-fit: contain; }
-.leftCard { width: 15%; height: 48%; left: 9%; top: 20%; transform: rotate(-7deg); }
-.rightCard { width: 15%; height: 48%; right: 9%; top: 20%; transform: rotate(7deg); }
+.leftCard { width: 18%; height: auto; left: 8%; top: 20%; transform: rotate(-7deg); }
+.rightCard { width: 18%; height: auto; right: 8%; top: 20%; transform: rotate(7deg); }
 .cardImage { position: absolute; inset: 0; background: #fff; }
-.cardImage img { width: 100%; max-width: none; height: 100%; object-fit: cover; display: block; }
-/* Fill the fixed frame with the artwork, excluding the PNG's transparent shadow gutters. */
+.cardImage img { width: 100%; max-width: none; height: 100%; object-fit: contain; display: block; }
+/* Every card is the photo only (4:5, never stretched) inside one CSS white border.
+   Each rule crops out the PNG's own soft shadow and any baked-in white edge. */
+.card { aspect-ratio: 4 / 5; }
 .cardImage img[src$="image 95.png"],
 .cardImage img[src$="image 96.png"],
 .cardImage img[src$="image 99.png"] {
-  position: absolute;
-  width: 107.885%;
-  height: 106.306%;
-  left: -.376%;
-  top: -.701%;
-  object-fit: fill;
+  position: absolute; max-width: none; object-fit: fill;
+  width: 107.75%; height: 106.2%; left: -.375%; top: -.7%;
+}
+.cardImage img[src$="image 72.png"] {
+  position: absolute; max-width: none; object-fit: fill;
+  width: 101.998%; height: 101.6%; left: -.999%; top: -.8%;
 }
 .cardImage img[src$="Group 40127.png"],
 .cardImage img[src$="Group 40128.png"] {
-  position: absolute;
-  width: 105.732%;
-  height: 104.823%;
-  left: -4.968%;
-  top: 0;
-  object-fit: fill;
+  position: absolute; max-width: none; object-fit: fill;
+  width: 107.79%; height: 110.65%; left: -6.104%; top: -2.779%;
 }
 .topLeft { left: 0; top: -3%; }
 .topRight { right: 0; top: -3%; }
@@ -349,7 +347,7 @@
 
 
 @media(max-width:767px) {
- .panel[data-slide] .leftCard,.panel[data-slide] .rightCard { height:auto; aspect-ratio:862 / 1062; }
+ .panel[data-slide] .leftCard,.panel[data-slide] .rightCard { height:auto; aspect-ratio:4 / 5; }
  .panel .cardImage img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
  .cta { width:min(340px,calc(100% - 20px)); grid-template-columns:minmax(0,1fr) minmax(0,1fr); padding:8px; }
  :global(#hero) .cta .start,:global(#hero) .cta .explore { min-width:0; min-height:46px !important; padding:12px 10px !important; font-size:14px !important; white-space:nowrap !important; }
