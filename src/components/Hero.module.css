@@ -138,18 +138,18 @@
 /* Every card is the photo only (4:5, never stretched) inside one CSS white border.
    Each rule crops out the PNG's own soft shadow and any baked-in white edge. */
 .card { aspect-ratio: 4 / 5; }
-.cardImage img[src$="image 95.png"],
-.cardImage img[src$="image 96.png"],
-.cardImage img[src$="image 99.png"] {
+.card .cardImage img[src$="image 95.png"],
+.card .cardImage img[src$="image 96.png"],
+.card .cardImage img[src$="image 99.png"] {
   position: absolute; max-width: none; object-fit: fill;
   width: 107.75%; height: 106.2%; left: -.375%; top: -.7%;
 }
-.cardImage img[src$="image 72.png"] {
+.card .cardImage img[src$="image 72.png"] {
   position: absolute; max-width: none; object-fit: fill;
   width: 101.998%; height: 101.6%; left: -.999%; top: -.8%;
 }
-.cardImage img[src$="Group 40127.png"],
-.cardImage img[src$="Group 40128.png"] {
+.card .cardImage img[src$="Group 40127.png"],
+.card .cardImage img[src$="Group 40128.png"] {
   position: absolute; max-width: none; object-fit: fill;
   width: 107.79%; height: 110.65%; left: -6.104%; top: -2.779%;
 }
