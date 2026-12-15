@@ -290,3 +290,15 @@
  .menuItem { transition:opacity .38s cubic-bezier(.22,1,.36,1), transform .38s cubic-bezier(.22,1,.36,1); }
  .menuItem[aria-current="true"] { transition-delay:.06s; }
 }
+
+/* Phones: labels are stacked in one spot and swap with a zoom + fade (no sideways sliding). */
+@media (max-width:639px) {
+ .menu { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto; gap:0; overflow:hidden; scroll-snap-type:none; }
+ .menuItem { grid-area:1 / 1; width:100%; flex:none; scroll-snap-align:none; }
+ .menuItem:not([aria-current="true"]) { opacity:0; transform:scale(.82); pointer-events:none; }
+ .menuItem[aria-current="true"] { opacity:1; transform:scale(1); }
+}
+@media (max-width:639px) and (prefers-reduced-motion:no-preference) {
+ .menuItem { transition:opacity .22s ease, transform .22s ease; transition-delay:0s; }
+ .menuItem[aria-current="true"] { transition:opacity .38s cubic-bezier(.22,1,.36,1) .14s, transform .38s cubic-bezier(.22,1,.36,1) .14s; }
+}

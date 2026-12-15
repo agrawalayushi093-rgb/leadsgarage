@@ -53,10 +53,10 @@ export default function ServicesShowcase() {
   }, [menuTransition]);
   useEffect(() => {
     const menu = menuRef.current;
+    // Phones stack the labels and cross-fade them, so the menu never scrolls sideways.
     if (!menu || !matchMedia('(max-width: 639px)').matches) return;
-    const item = menu.children[activeIndex];
-    menu.scrollTo({left:Math.max(0,item.offsetLeft - (menu.clientWidth - item.offsetWidth) / 2),behavior:reducedMotion ? 'instant' : 'smooth'});
-  }, [activeIndex, reducedMotion]);
+    if (menu.scrollLeft) menu.scrollLeft = 0;
+  }, [activeIndex]);
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
   // Native scroll position is the single clock for menu, fill, artwork and colour.
   const phase = useTransform(scrollYProgress, [0, 1], [0, 6]);
