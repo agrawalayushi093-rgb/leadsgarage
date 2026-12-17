@@ -12,12 +12,39 @@ const servicePages = {affiliate:'affiliateMarketing',smm:'socialMediaMarketing',
 const phone = typeof matchMedia === 'function' && matchMedia('(max-width:767px)').matches;
 
 const services = [
-  { id: 'affiliate', title: 'Affiliate Marketing', lead: 'Affiliate', rest: 'Marketing', icon: 'Paper_Plane.png', image: 'Group 40135.png', color: '#6ba5ff', description: 'Performance-driven affiliate programs that help you acquire quality customers and scale faster.' },
-  { id: 'smm', title: 'Social Media Marketing', lead: 'Social', rest: 'Media Marketing', icon: 'Users_Group.png', image: 'Group 40042 (2).png', color: '#30a5ff', description: 'Build your presence and connect with customers through social campaigns that drive real engagement.' },
-  { id: 'email-sms', title: 'Email & SMS', lead: 'Email', rest: '& SMS', icon: 'Mail_Open.png', image: 'Frame 1000004746.png', color: '#214ce0', description: 'Reach your audience instantly with targeted email and SMS campaigns that drive real engagement.' },
-  { id: 'list-management', title: 'List Management', lead: 'List', rest: 'Management', icon: 'File_Document.png', image: 'Frame 1000004753.png', color: '#9964ff', description: 'Clean, verified, and well-managed lists that improve your reach and deliverability.' },
-  { id: 'web-dev', title: 'Web Development', lead: 'Web', rest: 'Development', icon: 'Folder_Code.png', image: 'Frame 1000004754.png', color: '#00bf93', description: 'Responsive websites built around your customers, your brand, and your business goals.' },
-  { id: 'crm', title: 'CRM Consultation', lead: 'CRM', rest: 'Consultation', icon: 'Chart_Bar_Vertical_01.png', image: 'Frame 1000004755.png', color: '#00b8cc', description: 'Connect your tools and fine-tune your CRM so every lead is tracked from click to close.' },
+  { id: 'affiliate', title: 'Affiliate Marketing', lead: 'Affiliate', rest: 'Marketing', icon: 'Paper_Plane.png', image: 'Group 40135.png', color: '#6ba5ff', paragraphs: [
+    'Performance-driven affiliate marketing built around quality, transparency, and measurable growth.',
+    'We connect businesses with relevant audiences through trusted publisher partnerships and targeted campaigns. We focus on quality traffic, meaningful customer acquisition, and performance aligned with your business objectives.',
+  ] },
+  { id: 'smm', title: 'Social Media Marketing', lead: 'Social', rest: 'Media Marketing', icon: 'Users_Group.png', image: 'Group 40042 (2).png', color: '#30a5ff', paragraphs: [
+    'Strategic social media campaigns that strengthen your brand, engage the right audience, and create meaningful customer connections.',
+    'We help businesses build a consistent social presence with creative content, audience-focused campaigns, and targeted strategies that increase visibility and drive engagement.',
+  ] },
+  { id: 'email-sms', title: 'Email & SMS Marketing', lead: 'Email', rest: '& SMS Marketing', icon: 'Mail_Open.png', image: 'Frame 1000004746.png', color: '#214ce0', paragraphs: [
+    'Reach your audience with targeted email and SMS campaigns designed to drive engagement and meaningful customer interactions.',
+    'We help businesses connect with their audiences through strategic email and SMS campaigns, personalized messaging, and audience-focused communication. From campaign planning to execution, we focus on delivering relevant messages that strengthen customer relationships and support business objectives.',
+  ] },
+  { id: 'list-management', title: 'List Management', lead: 'List', rest: 'Management', icon: 'File_Document.png', image: 'Frame 1000004753.png', color: '#9964ff', paragraphs: [
+    'Keep your contact database clean, accurate, and organized with our professional list management solutions.',
+    'We ensure your email lists are regularly updated, verified, and free from invalid or duplicate contacts.',
+  ], details: [
+    'Improve email deliverability and reduce bounce rates with properly maintained contact lists.',
+    'Our data management approach helps you reach the right audience and achieve better campaign performance.',
+  ] },
+  { id: 'web-dev', title: 'Web Development', lead: 'Web', rest: 'Development', icon: 'Folder_Code.png', image: 'Frame 1000004754.png', color: '#00bf93', paragraphs: [
+    'Transform your digital presence with powerful, high-performing websites designed to make a lasting impression.',
+    'We build modern, responsive, and conversion-focused websites that turn visitors into potential customers.',
+  ], details: [
+    'From stunning designs to seamless functionality, we create digital experiences that set your business apart.',
+    'Our goal is to build websites that strengthen your brand, drive engagement, and accelerate business growth.',
+  ] },
+  { id: 'crm', title: 'CRM Consultation', lead: 'CRM', rest: 'Consultation', icon: 'Chart_Bar_Vertical_01.png', image: 'Frame 1000004755.png', color: '#00b8cc', paragraphs: [
+    'Unlock the full potential of your CRM with smart strategies, seamless integrations, and expert guidance tailored to your business.',
+    'We help streamline your sales processes, automate workflows, and turn scattered customer data into actionable business insights.',
+  ], details: [
+    'From lead generation to deal closure, we optimize every stage of your customer journey for better visibility and control.',
+    'Build stronger customer relationships, improve team productivity, and drive measurable business growth with the right CRM strategy.',
+  ] },
 ];
 
 function useServiceOpacity(index, phase) {
@@ -194,19 +221,22 @@ function HighlightWord({ word, index, count, progress, reducedMotion }) {
 }
 
 function ServicePanel({ service, index, phase, active, reducedMotion }) {
+  const panelRef = useRef(null);
+  useEffect(() => { if (active && panelRef.current) panelRef.current.scrollTop = 0; }, [active]);
   // Menu highlight, artwork and background share the same transition window.
   const range = [index - 0.12, index + 0.12, index + 0.88, index + 1.12];
   const contentY = useTransform(phase, range, [index === 0 ? 0 : 12, 0, 0, index === 5 ? 0 : -12]);
   const imageY = useTransform(phase, range, [index === 0 ? 0 : 18, 0, 0, index === 5 ? 0 : -18]);
   const imageScale = useTransform(phase, range, [index === 0 ? 1 : 0.985, 1, 1, index === 5 ? 1 : 1.015]);
   return (
-    <motion.article id={`service-${service.id}`} className={styles.servicePanel} aria-labelledby={`heading-${service.id}`} aria-hidden={!active} inert={!active ? '' : undefined}
+    <motion.article ref={panelRef} id={`service-${service.id}`} className={styles.servicePanel} aria-labelledby={`heading-${service.id}`} aria-hidden={!active} inert={!active ? '' : undefined} tabIndex={active ? 0 : -1}
       initial={false} animate={{opacity:active ? 1 : 0}} transition={{duration:reducedMotion ? 0 : phone ? .14 : .22,delay:active && !reducedMotion && !phone ? .16 : 0}}
       style={{ color:'#ffffff', pointerEvents: active ? 'auto' : 'none' }}>
       <motion.div className={styles.content} style={reducedMotion ? undefined : { y: contentY }}>
         <ServiceHeading service={service} index={index} phase={phase} reducedMotion={reducedMotion} />
-        <p>{service.description}</p>
-        <a data-cta="dark" className={styles.learnMore} href={pageUrl(servicePages[service.id])} aria-label={`Learn more about ${service.title}`} tabIndex={active ? 0 : -1}>Learn More</a>
+        {service.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        <a data-cta="dark" className={styles.learnMore} href={pageUrl(servicePages[service.id])} aria-label={`Learn more about ${service.title}`} tabIndex={active ? 0 : -1}>Learn More <span aria-hidden="true">→</span></a>
+        {service.details?.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
       </motion.div>
       <motion.img decoding="async" className={styles.artwork} style={reducedMotion ? undefined : { y: imageY, scale: imageScale }} src={publicAsset(`/image/Home/section2/${service.image}`)} alt="" />
     </motion.article>

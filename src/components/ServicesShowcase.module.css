@@ -302,3 +302,27 @@
  .menuItem { transition:opacity .22s ease, transform .22s ease; transition-delay:0s; }
  .menuItem[aria-current="true"] { transition:opacity .38s cubic-bezier(.22,1,.36,1) .14s, transform .38s cubic-bezier(.22,1,.36,1) .14s; }
 }
+
+/* Longer service copy keeps its paragraph rhythm and remains reachable on short screens. */
+.servicePanel { overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:thin; scrollbar-color:#ffffff80 transparent; }
+.servicePanel:focus-visible { outline:2px solid #ffcf58; outline-offset:-3px; }
+.content { padding-top:12px; padding-bottom:16px; }
+.content h3 { font-size:clamp(28px,3vw,48px); }
+.content p { font-size:clamp(14px,1.15vw,17px); line-height:1.55; margin-top:12px; }
+.learnMore { gap:10px; margin-top:18px; }
+@media (min-width:640px) {
+ .content { width:68%; padding-right:14px; }
+ .content p { max-width:none; }
+ .stage .artwork,
+ .stage :global(#service-affiliate) .artwork,
+ .stage :global(#service-smm) .artwork,
+ .stage :global(#service-list-management) .artwork,
+ .stage :global(#service-web-dev) .artwork,
+ .stage :global(#service-crm) .artwork { width:32%; height:54%; right:0; bottom:0; }
+}
+@media (max-width:639px) {
+ .content { width:100%; padding:8px 8px 12px; }
+ .content h3 { font-size:clamp(26px,7vw,34px); }
+ .content p { font-size:14px; line-height:1.5; margin-top:12px; }
+ :global(#services) .stage .servicePanel .artwork { flex:1 0 100px; min-height:100px; margin-top:4px; }
+}
