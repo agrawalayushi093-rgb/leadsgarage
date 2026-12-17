@@ -226,7 +226,7 @@ html[data-site-page] :is(button[aria-pressed="true"],button[aria-current="true"]
   html[data-site-page] [data-cta]:not(:disabled):not([aria-disabled="true"]):hover { filter:brightness(1.04); box-shadow:0 10px 20px -7px #14357280 !important; }
   html[data-site-page] :is(input,textarea,select):not(:disabled):not(:focus-visible):hover { border-color:#a9bee8; }
   html[data-site-page] [data-polish-card]:hover { border-color:#b4c9f2; box-shadow:0 14px 30px -12px #183c7338; }
-  html[data-site-page] footer a:not([data-cta]):hover { text-decoration:underline; text-underline-offset:4px; }
+  html[data-site-page] footer a:not([data-cta]):hover { text-decoration:none; }
   html[data-site-page] button:not([data-cta]):not(:disabled):hover { filter:brightness(1.04); }
 }
 @media(max-width:767px) {
