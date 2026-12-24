@@ -16,10 +16,6 @@ const services = [
     'Performance-driven affiliate marketing built around quality, transparency, and measurable growth.',
     'We connect businesses with relevant audiences through trusted publisher partnerships and targeted campaigns. We focus on quality traffic, meaningful customer acquisition, and performance aligned with your business objectives.',
   ] },
-  { id: 'smm', title: 'Social Media Marketing', lead: 'Social', rest: 'Media Marketing', icon: 'Users_Group.png', image: 'Group 40042 (2).png', color: '#30a5ff', paragraphs: [
-    'Strategic social media campaigns that strengthen your brand, engage the right audience, and create meaningful customer connections.',
-    'We help businesses build a consistent social presence with creative content, audience-focused campaigns, and targeted strategies that increase visibility and drive engagement.',
-  ] },
   { id: 'email-sms', title: 'Email & SMS Marketing', lead: 'Email', rest: '& SMS Marketing', icon: 'Mail_Open.png', image: 'Frame 1000004746.png', color: '#214ce0', paragraphs: [
     'Reach your audience with targeted email and SMS campaigns designed to drive engagement and meaningful customer interactions.',
     'We help businesses connect with their audiences through strategic email and SMS campaigns, personalized messaging, and audience-focused communication. From campaign planning to execution, we focus on delivering relevant messages that strengthen customer relationships and support business objectives.',
@@ -31,6 +27,13 @@ const services = [
     'Improve email deliverability and reduce bounce rates with properly maintained contact lists.',
     'Our data management approach helps you reach the right audience and achieve better campaign performance.',
   ] },
+  { id: 'crm', title: 'CRM Consultation', lead: 'CRM', rest: 'Consultation', icon: 'Chart_Bar_Vertical_01.png', image: 'Frame 1000004755.png', color: '#00b8cc', paragraphs: [
+    'Unlock the full potential of your CRM with smart strategies, seamless integrations, and expert guidance tailored to your business.',
+    'We help streamline your sales processes, automate workflows, and turn scattered customer data into actionable business insights.',
+  ], details: [
+    'From lead generation to deal closure, we optimize every stage of your customer journey for better visibility and control.',
+    'Build stronger customer relationships, improve team productivity, and drive measurable business growth with the right CRM strategy.',
+  ] },
   { id: 'web-dev', title: 'Web Development', lead: 'Web', rest: 'Development', icon: 'Folder_Code.png', image: 'Frame 1000004754.png', color: '#00bf93', paragraphs: [
     'Transform your digital presence with powerful, high-performing websites designed to make a lasting impression.',
     'We build modern, responsive, and conversion-focused websites that turn visitors into potential customers.',
@@ -38,12 +41,9 @@ const services = [
     'From stunning designs to seamless functionality, we create digital experiences that set your business apart.',
     'Our goal is to build websites that strengthen your brand, drive engagement, and accelerate business growth.',
   ] },
-  { id: 'crm', title: 'CRM Consultation', lead: 'CRM', rest: 'Consultation', icon: 'Chart_Bar_Vertical_01.png', image: 'Frame 1000004755.png', color: '#00b8cc', paragraphs: [
-    'Unlock the full potential of your CRM with smart strategies, seamless integrations, and expert guidance tailored to your business.',
-    'We help streamline your sales processes, automate workflows, and turn scattered customer data into actionable business insights.',
-  ], details: [
-    'From lead generation to deal closure, we optimize every stage of your customer journey for better visibility and control.',
-    'Build stronger customer relationships, improve team productivity, and drive measurable business growth with the right CRM strategy.',
+  { id: 'smm', title: 'Social Media Marketing', lead: 'Social', rest: 'Media Marketing', icon: 'Users_Group.png', image: 'Group 40042 (2).png', color: '#30a5ff', paragraphs: [
+    'Strategic social media campaigns that strengthen your brand, engage the right audience, and create meaningful customer connections.',
+    'We help businesses build a consistent social presence with creative content, audience-focused campaigns, and targeted strategies that increase visibility and drive engagement.',
   ] },
 ];
 
