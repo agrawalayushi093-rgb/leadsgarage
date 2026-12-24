@@ -5,9 +5,11 @@ import { motion, useScroll, useTransform, useSpring, useReducedMotion, useMotion
 import styles from './ServicesShowcase.module.css';
 import scrollPageTo from '../utils/scrollPageTo';
 import { pageUrl } from '../utils/pageRoutes';
-import { Contact, PhoneIncoming, PhoneForwarded, FileCheck, Search, Share2, Filter, Megaphone, UserPlus, SlidersHorizontal, PieChart, TrendingUp, ShieldCheck, BarChart3, Target, PanelsTopLeft, Cpu, Gauge, Code2 } from 'lucide-react';
+import { Contact, PhoneIncoming, PhoneForwarded, FileCheck, Search, Share2, Filter, Megaphone, UserPlus, SlidersHorizontal, PieChart, TrendingUp, ShieldCheck, BarChart3, Target, PanelsTopLeft, Cpu, Gauge, Code2, Send, UsersRound, Mail, FileText, SquareCode } from 'lucide-react';
 
 const servicePages = {affiliate:'affiliateMarketing',smm:'socialMediaMarketing','email-sms':'emailSms','list-management':'listManagement','web-dev':'webDevelopment',crm:'crmConsultation'};
+const serviceMenuIcons = {affiliate:Send,smm:UsersRound,'email-sms':Mail,'list-management':FileText,'web-dev':SquareCode,crm:BarChart3};
+const serviceMenuColors = {affiliate:'#4478ff',smm:'#2da2fa','email-sms':'#1043ce','list-management':'#6c2cf5','web-dev':'#02ad8e',crm:'#00acc1'};
 
 // Phones get snappier, lighter transitions so the section keeps up with the finger.
 const phone = typeof matchMedia === 'function' && matchMedia('(max-width:767px)').matches;
@@ -16,16 +18,16 @@ const services = [
   { id: 'affiliate', title: 'Affiliate Marketing', lead: 'Affiliate', rest: 'Marketing', icon: 'Paper_Plane.png', image: 'affiliate-marketing-megaphone.png', color: '#6ba5ff', paragraphs: [
     'Performance-driven affiliate marketing that connects businesses with the right audiences through trusted partnerships, quality traffic, and measurable growth.',
   ], features: [['WebLeads', Contact], ['Inbound Call', PhoneIncoming], ['Transfer Call', PhoneForwarded], ['CC Submit', FileCheck]] },
-  { id: 'email-sms', title: 'Email & SMS', lead: 'Email', rest: '& SMS', icon: 'Mail_Open.png', image: 'Frame 1000004746.png', color: '#214ce0', paragraphs: [
+  { id: 'email-sms', title: 'Email & SMS', lead: 'Email', rest: '& SMS', icon: 'Mail_Open.png', image: 'email-sms-artwork.png', color: '#214ce0', paragraphs: [
     'Targeted email and SMS marketing that delivers personalized messaging, boosts engagement, and builds stronger customer relationships through strategic campaigns.',
   ], features: [['Lead Generation', UserPlus], ['Data Optimization', SlidersHorizontal], ['Segmentation', PieChart], ['Revenue Generation', TrendingUp]] },
-  { id: 'list-management', title: 'List Management', lead: 'List', rest: 'Management', icon: 'File_Document.png', image: 'Frame 1000004753.png', color: '#9964ff', paragraphs: [
+  { id: 'list-management', title: 'List Management', lead: 'List', rest: 'Management', icon: 'File_Document.png', image: 'list-management-artwork.png', color: '#9964ff', paragraphs: [
     'Targeted email and SMS marketing that delivers personalized messaging, boosts engagement, and builds stronger customer relationships through strategic campaigns.',
   ], features: [['Quality-Driven Data', ShieldCheck], ['Advanced Segmentation', SlidersHorizontal], ['Data Performance & Insights', BarChart3], ['Precision Audience Targeting', Target]] },
-  { id: 'crm', title: 'CRM Consultation', lead: 'CRM', rest: 'Consultation', icon: 'Chart_Bar_Vertical_01.png', image: 'Frame 1000004755.png', color: '#00b8cc', paragraphs: [
+  { id: 'crm', title: 'CRM Consultation', lead: 'CRM', rest: 'Consultation', icon: 'Chart_Bar_Vertical_01.png', image: 'crm-consultation-artwork.png', color: '#00b8cc', paragraphs: [
     'Targeted email and SMS marketing that delivers personalized messaging, boosts engagement, and builds stronger customer relationships through strategic campaigns.',
   ], features: [['WebLeads', Contact], ['Inbound Call', PhoneIncoming], ['Transfer Call', PhoneForwarded], ['CC Submit', FileCheck]] },
-  { id: 'web-dev', title: 'Web Development', lead: 'Web', rest: 'Development', icon: 'Folder_Code.png', image: 'Frame 1000004754.png', color: '#00bf93', paragraphs: [
+  { id: 'web-dev', title: 'Web Development', lead: 'Web', rest: 'Development', icon: 'Folder_Code.png', image: 'web-development-artwork.png', color: '#00bf93', paragraphs: [
     'Targeted email and SMS marketing that delivers personalized messaging, boosts engagement, and builds stronger customer relationships through strategic campaigns.',
   ], features: [['Website Design & Development', PanelsTopLeft], ['Advanced Technology Integration', Cpu], ['Performance & Speed Optimization', Gauge], ['Custom Web Applications', Code2]] },
   { id: 'smm', title: 'Social Media Marketing', lead: 'Social', rest: 'Media Marketing', icon: 'Users_Group.png', image: 'social-media-marketing-megaphone.png', color: '#30a5ff', paragraphs: [
@@ -176,10 +178,11 @@ export default function ServicesShowcase() {
 }
 
 function ServiceMenuItem({ item, index, phase, active, onSelect, reducedMotion }) {
+  const Icon = serviceMenuIcons[item.id];
   return (
-    <button type="button" className={styles.menuItem} aria-current={active ? 'true' : undefined} aria-controls={`service-${item.id}`} onClick={() => onSelect(index)}>
+    <button type="button" className={styles.menuItem} style={{'--service-menu-fill':serviceMenuColors[item.id],'--service-icon-fill':item.color}} aria-current={active ? 'true' : undefined} aria-controls={`service-${item.id}`} onClick={() => onSelect(index)}>
       <motion.span className={styles.menuHighlight} animate={{opacity:active ? 1 : 0}} transition={{duration:reducedMotion ? 0 : .25}} aria-hidden="true" />
-      <span className={styles.icon}><img src={publicAsset(`/image/Home/section2/${item.icon}`)} alt="" /></span>
+      <span className={styles.icon}><Icon aria-hidden="true" strokeWidth={1.8} /></span>
       <span>{item.title}</span>
     </button>
   );
