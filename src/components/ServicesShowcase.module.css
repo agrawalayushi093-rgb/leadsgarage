@@ -326,3 +326,21 @@
  .content p { font-size:14px; line-height:1.5; margin-top:12px; }
  :global(#services) .stage .servicePanel .artwork { flex:1 0 100px; min-height:100px; margin-top:4px; }
 }
+
+/* Affiliate solution labels follow the supplied content reference. */
+.featureStrip {
+ display:flex; flex-wrap:wrap; gap:0; width:fit-content; max-width:100%;
+ margin:18px 0 0; padding:10px 4px; list-style:none;
+ border:1px solid #ffffff18; border-radius:10px;
+ background:linear-gradient(110deg,#ffffff26,#ffffff08);
+}
+.featureStrip li { display:flex; align-items:center; gap:6px; padding:0 10px; color:#fff; font-size:11px; line-height:1.5; white-space:nowrap; }
+.featureStrip li+li { border-left:1px solid #ffffff35; }
+.featureStrip li>span { display:grid; place-items:center; flex-shrink:0; width:24px; height:24px; border-radius:50%; background:#ffffff26; }
+.featureStrip+.learnMore { margin-top:40px; }
+@media(max-width:900px) {
+ .featureStrip { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 0; }
+ .featureStrip li { padding:0 8px; }
+ .featureStrip li:nth-child(odd) { border-left:0; }
+ .featureStrip+.learnMore { margin-top:24px; }
+}

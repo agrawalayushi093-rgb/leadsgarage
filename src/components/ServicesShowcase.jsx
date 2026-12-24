@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform, useSpring, useReducedMotion, useMotion
 import styles from './ServicesShowcase.module.css';
 import scrollPageTo from '../utils/scrollPageTo';
 import { pageUrl } from '../utils/pageRoutes';
+import { Contact, PhoneIncoming, PhoneForwarded, FileCheck } from 'lucide-react';
 
 const servicePages = {affiliate:'affiliateMarketing',smm:'socialMediaMarketing','email-sms':'emailSms','list-management':'listManagement','web-dev':'webDevelopment',crm:'crmConsultation'};
 
@@ -12,10 +13,9 @@ const servicePages = {affiliate:'affiliateMarketing',smm:'socialMediaMarketing',
 const phone = typeof matchMedia === 'function' && matchMedia('(max-width:767px)').matches;
 
 const services = [
-  { id: 'affiliate', title: 'Affiliate Marketing', lead: 'Affiliate', rest: 'Marketing', icon: 'Paper_Plane.png', image: 'Group 40135.png', color: '#6ba5ff', paragraphs: [
-    'Performance-driven affiliate marketing built around quality, transparency, and measurable growth.',
-    'We connect businesses with relevant audiences through trusted publisher partnerships and targeted campaigns. We focus on quality traffic, meaningful customer acquisition, and performance aligned with your business objectives.',
-  ] },
+  { id: 'affiliate', title: 'Affiliate Marketing', lead: 'Affiliate', rest: 'Marketing', icon: 'Paper_Plane.png', image: 'affiliate-marketing-megaphone.png', color: '#6ba5ff', paragraphs: [
+    'Performance-driven affiliate marketing that connects businesses with the right audiences through trusted partnerships, quality traffic, and measurable growth.',
+  ], features: [['WebLeads', Contact], ['Inbound Call', PhoneIncoming], ['Transfer Call', PhoneForwarded], ['CC Submit', FileCheck]] },
   { id: 'email-sms', title: 'Email & SMS Marketing', lead: 'Email', rest: '& SMS Marketing', icon: 'Mail_Open.png', image: 'Frame 1000004746.png', color: '#214ce0', paragraphs: [
     'Reach your audience with targeted email and SMS campaigns designed to drive engagement and meaningful customer interactions.',
     'We help businesses connect with their audiences through strategic email and SMS campaigns, personalized messaging, and audience-focused communication. From campaign planning to execution, we focus on delivering relevant messages that strengthen customer relationships and support business objectives.',
@@ -235,6 +235,9 @@ function ServicePanel({ service, index, phase, active, reducedMotion }) {
       <motion.div className={styles.content} style={reducedMotion ? undefined : { y: contentY }}>
         <ServiceHeading service={service} index={index} phase={phase} reducedMotion={reducedMotion} />
         {service.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        {service.features && <ul className={styles.featureStrip} aria-label="Affiliate marketing solutions">
+          {service.features.map(([label, Icon]) => <li key={label}><span><Icon size={14} aria-hidden="true" /></span>{label}</li>)}
+        </ul>}
         <a data-cta="dark" className={styles.learnMore} href={pageUrl(servicePages[service.id])} aria-label={`Learn more about ${service.title}`} tabIndex={active ? 0 : -1}>Learn More <span aria-hidden="true">→</span></a>
         {service.details?.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
       </motion.div>
