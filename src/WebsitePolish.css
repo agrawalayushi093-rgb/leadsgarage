@@ -239,3 +239,23 @@ html[data-site-page] :is(button[aria-pressed="true"],button[aria-current="true"]
 @media(prefers-reduced-motion:reduce) {
   html[data-site-page] :is([data-cta],[data-polish-card],input,textarea,select) { transition:none !important; }
 }
+
+/* Service actions use the supplied blue outlined button treatment. */
+html[data-site-page] #services a[data-cta="service"] {
+ width:clamp(180px,16vw,230px);
+ min-height:74px !important;
+ padding:18px 28px !important;
+ border:1px solid #ffffffb3 !important;
+ border-radius:18px !important;
+ background:linear-gradient(110deg,#346de4,#062c84) !important;
+ color:white !important;
+ font-size:clamp(18px,1.55vw,24px) !important;
+ font-weight:700 !important;
+ box-shadow:0 22px 30px -12px #07234c80 !important;
+}
+@media(max-width:767px) {
+ html[data-site-page] #services a[data-cta="service"] {
+  width:180px; min-height:56px !important; padding:14px 22px !important;
+  border-radius:15px !important; font-size:18px !important;
+ }
+}
